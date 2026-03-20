@@ -1,0 +1,15 @@
+[package]
+name = "fs-disks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Disk and mount point overview (duf replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+sysinfo.workspace = true
+tracing.workspace = true
+bytesize.workspace = true
+serde.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "fs-grep"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Content search engine (ripgrep replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+grep-regex.workspace = true
+grep-searcher.workspace = true
+grep-matcher.workspace = true
+grep-printer.workspace = true
+ignore.workspace = true
+tracing.workspace = true

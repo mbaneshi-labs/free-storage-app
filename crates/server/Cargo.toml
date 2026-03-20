@@ -1,0 +1,32 @@
+[package]
+name = "fs-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Web API server for fs"
+
+[lib]
+name = "fs_server"
+
+[dependencies]
+fs-core = { path = "../core" }
+fs-finder = { path = "../finder" }
+fs-grep = { path = "../grep" }
+fs-usage = { path = "../usage" }
+fs-listing = { path = "../listing" }
+fs-system = { path = "../system" }
+fs-procs = { path = "../procs" }
+fs-disks = { path = "../disks" }
+fs-codestats = { path = "../codestats" }
+fs-cleanup = { path = "../cleanup" }
+axum.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+color-eyre.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+mime_guess = "2"

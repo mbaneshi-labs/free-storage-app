@@ -1,0 +1,57 @@
+[package]
+name = "fs-tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "fs — unified file, directory, and system operations CLI"
+
+[[bin]]
+name = "fs"
+path = "src/main.rs"
+
+[dependencies]
+fs-core = { path = "../core" }
+clap.workspace = true
+color-eyre.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+indicatif.workspace = true
+bytesize.workspace = true
+dirs.workspace = true
+open = "5"
+
+# Feature crates (optional)
+fs-finder = { path = "../finder", optional = true }
+fs-fuzzy = { path = "../fuzzy", optional = true }
+fs-grep = { path = "../grep", optional = true }
+fs-usage = { path = "../usage", optional = true }
+fs-preview = { path = "../preview", optional = true }
+fs-listing = { path = "../listing", optional = true }
+fs-system = { path = "../system", optional = true }
+fs-procs = { path = "../procs", optional = true }
+fs-disks = { path = "../disks", optional = true }
+fs-codestats = { path = "../codestats", optional = true }
+fs-cleanup = { path = "../cleanup", optional = true }
+fs-daemon = { path = "../daemon", optional = true }
+fs-tui = { path = "../tui", optional = true }
+fs-server = { path = "../server", optional = true }
+
+[features]
+default = ["finder", "fuzzy", "grep", "usage", "preview", "listing", "system", "procs", "disks", "codestats", "cleanup", "tui", "serve"]
+finder = ["dep:fs-finder"]
+fuzzy = ["dep:fs-fuzzy"]
+grep = ["dep:fs-grep"]
+usage = ["dep:fs-usage"]
+preview = ["dep:fs-preview"]
+listing = ["dep:fs-listing"]
+system = ["dep:fs-system"]
+procs = ["dep:fs-procs"]
+disks = ["dep:fs-disks"]
+codestats = ["dep:fs-codestats"]
+cleanup = ["dep:fs-cleanup"]
+daemon = ["dep:fs-daemon"]
+tui = ["dep:fs-tui"]
+serve = ["dep:fs-server"]

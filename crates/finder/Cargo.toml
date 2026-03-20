@@ -1,0 +1,16 @@
+[package]
+name = "fs-finder"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Fast parallel file finder (fd replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+ignore.workspace = true
+regex.workspace = true
+globset.workspace = true
+rayon.workspace = true
+tracing.workspace = true
+thiserror.workspace = true

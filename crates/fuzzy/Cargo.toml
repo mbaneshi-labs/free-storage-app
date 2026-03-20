@@ -1,0 +1,14 @@
+[package]
+name = "fs-fuzzy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Fuzzy matching and interactive picker (fzf replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+nucleo-matcher.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+tracing.workspace = true

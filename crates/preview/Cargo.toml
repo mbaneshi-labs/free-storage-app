@@ -1,0 +1,12 @@
+[package]
+name = "fs-preview"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Syntax-highlighted file preview (bat replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+syntect.workspace = true
+tracing.workspace = true

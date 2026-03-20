@@ -1,0 +1,15 @@
+[package]
+name = "fs-listing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pretty file listing with metadata (eza replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+git2.workspace = true
+lscolors.workspace = true
+uzers.workspace = true
+chrono.workspace = true
+tracing.workspace = true

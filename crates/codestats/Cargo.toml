@@ -1,0 +1,17 @@
+[package]
+name = "fs-codestats"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Code statistics (tokei replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+tokei = "12"
+tracing.workspace = true
+serde = { workspace = true, features = ["derive"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

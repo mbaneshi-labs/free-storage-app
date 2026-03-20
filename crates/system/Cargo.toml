@@ -1,0 +1,13 @@
+[package]
+name = "fs-system"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "System monitoring: CPU, memory, disk, network (btop replacement)"
+
+[dependencies]
+fs-core = { path = "../core" }
+sysinfo.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

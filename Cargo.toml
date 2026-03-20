@@ -1,0 +1,100 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/finder",
+    "crates/fuzzy",
+    "crates/grep",
+    "crates/usage",
+    "crates/preview",
+    "crates/listing",
+    "crates/system",
+    "crates/procs",
+    "crates/disks",
+    "crates/codestats",
+    "crates/cleanup",
+    "crates/daemon",
+    "crates/tui",
+    "crates/server",
+    "crates/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Unified file, directory, and system operations tool"
+
+[workspace.dependencies]
+# Shared
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2"
+color-eyre = "0.6"
+chrono = { version = "0.4", features = ["serde"] }
+rayon = "1"
+
+# Core
+rusqlite = { version = "0.32", features = ["bundled", "backup", "blob", "functions"] }
+r2d2_sqlite = "0.25"
+r2d2 = "0.8"
+bytesize = "2"
+toml = "0.8"
+dirs = "6"
+lscolors = { version = "0.20", features = ["crossterm"] }
+
+# Finder
+ignore = "0.4"
+regex = "1"
+globset = "0.4"
+
+# Grep (ripgrep crate family)
+grep-regex = "0.1"
+grep-searcher = "0.1"
+grep-matcher = "0.1"
+grep-printer = "0.1"
+
+# Fuzzy
+nucleo-matcher = "0.3"
+
+# Usage
+jwalk = "0.8"
+
+# Preview
+syntect = "5"
+
+# Listing
+git2 = "0.20"
+uzers = "0.12"
+
+# System
+sysinfo = "0.34"
+
+# Cleanup
+blake3 = "1"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+
+# Daemon
+notify = "8"
+
+# Server
+axum = "0.8"
+tower-http = { version = "0.6", features = ["cors", "compression-gzip", "trace", "fs"] }
+rust-embed = { version = "8", features = ["axum"] }
+
+# TUI
+ratatui = "0.29"
+crossterm = "0.28"
+
+# CLI
+clap = { version = "4", features = ["derive", "env", "unicode"] }
+indicatif = "0.17"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

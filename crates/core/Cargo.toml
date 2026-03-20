@@ -1,0 +1,23 @@
+[package]
+name = "fs-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Core library for fs: shared models, config, database, and utilities"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+globset.workspace = true
+bytesize.workspace = true
+toml.workspace = true
+dirs.workspace = true
+lscolors.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
