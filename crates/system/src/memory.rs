@@ -1,9 +1,10 @@
 //! Memory and swap usage monitoring.
 
+use serde::Serialize;
 use sysinfo::System;
 
 /// Memory usage statistics.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct MemoryInfo {
     /// Total physical memory in bytes.
     pub total: u64,

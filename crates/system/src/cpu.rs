@@ -1,9 +1,10 @@
 //! CPU usage monitoring and per-core statistics.
 
+use serde::Serialize;
 use sysinfo::System;
 
 /// Per-core CPU usage info.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CpuCoreInfo {
     /// Core name (e.g. "cpu0").
     pub name: String,
@@ -14,7 +15,7 @@ pub struct CpuCoreInfo {
 }
 
 /// Aggregate CPU information.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CpuInfo {
     /// Brand / model name of the CPU.
     pub brand: String,

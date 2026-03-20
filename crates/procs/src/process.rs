@@ -1,9 +1,10 @@
 //! Process information collection and formatting.
 
+use serde::Serialize;
 use sysinfo::{Process, System, Uid};
 
 /// Information about a single running process.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ProcessInfo {
     /// Process ID.
     pub pid: u32,

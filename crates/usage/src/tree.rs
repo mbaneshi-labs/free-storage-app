@@ -1,12 +1,13 @@
 //! Tree structure for hierarchical disk usage data.
 
+use serde::Serialize;
 use std::path::PathBuf;
 
 /// A node in the disk usage tree.
 ///
 /// Each node represents a directory (or the root) and holds
 /// its aggregate size plus its children sorted by size.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct DiskTree {
     /// Display name (directory or file basename).
     pub name: String,

@@ -1,9 +1,10 @@
 //! Network interface statistics and throughput.
 
+use serde::Serialize;
 use sysinfo::Networks;
 
 /// Statistics for a single network interface.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct NetworkInterfaceInfo {
     /// Interface name (e.g. "en0", "eth0").
     pub name: String,
@@ -14,7 +15,7 @@ pub struct NetworkInterfaceInfo {
 }
 
 /// Aggregate network statistics.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct NetworkInfo {
     /// Per-interface statistics.
     pub interfaces: Vec<NetworkInterfaceInfo>,

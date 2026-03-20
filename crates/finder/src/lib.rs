@@ -6,6 +6,7 @@
 pub mod filter;
 pub mod walker;
 
+use serde::Serialize;
 use std::path::PathBuf;
 
 use filter::{matches_extension, matches_file_type, PatternMatcher};
@@ -83,7 +84,7 @@ impl Default for FindQuery {
 }
 
 /// A single find result.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FindResult {
     /// Path of the matched entry.
     pub path: PathBuf,

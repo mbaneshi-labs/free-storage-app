@@ -7,6 +7,7 @@ pub mod history;
 pub mod memory;
 pub mod network;
 
+use serde::Serialize;
 use sysinfo::{Networks, System};
 use thiserror::Error;
 
@@ -23,7 +24,7 @@ pub enum SystemError {
 }
 
 /// A process entry for the "top processes" list.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ProcessEntry {
     /// Process ID.
     pub pid: u32,
@@ -36,7 +37,7 @@ pub struct ProcessEntry {
 }
 
 /// Load average values (1, 5, 15 minutes).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct LoadAverage {
     /// 1-minute load average.
     pub one: f64,
@@ -47,7 +48,7 @@ pub struct LoadAverage {
 }
 
 /// A complete point-in-time system snapshot.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct SystemSnapshot {
     /// Hostname of the machine.
     pub hostname: String,

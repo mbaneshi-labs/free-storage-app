@@ -10,5 +10,6 @@ description = "Disk usage analysis (dust replacement)"
 fs-core = { path = "../core" }
 jwalk.workspace = true
 rayon.workspace = true
+serde.workspace = true
 tracing.workspace = true
 thiserror.workspace = true

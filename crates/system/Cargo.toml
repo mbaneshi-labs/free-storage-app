@@ -8,6 +8,7 @@ description = "System monitoring: CPU, memory, disk, network (btop replacement)"
 
 [dependencies]
 fs-core = { path = "../core" }
+serde.workspace = true
 sysinfo.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

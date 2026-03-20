@@ -1,6 +1,6 @@
 //! fs — unified file, directory, and system operations tool.
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use color_eyre::eyre::Result;
 use std::path::PathBuf;
 
@@ -11,6 +11,14 @@ struct Cli {
     /// Output as JSON
     #[arg(long, global = true)]
     json: bool,
+
+    /// Enable verbose logging (INFO level). Default is WARN.
+    #[arg(long, short, global = true)]
+    verbose: bool,
+
+    /// Disable ANSI color output (sets NO_COLOR=1)
+    #[arg(long, global = true)]
+    no_color: bool,
 
     #[command(subcommand)]
     command: Commands,
@@ -156,6 +164,12 @@ enum Commands {
         path: String,
     },
 
+    /// Generate shell completions
+    Completions {
+        /// Shell to generate completions for (bash, zsh, fish, elvish, powershell)
+        shell: clap_complete::Shell,
+    },
+
     /// Build or manage the search index
     Index {
         /// Directory to index
@@ -204,6 +218,7 @@ fn default_home() -> String {
 }
 
 /// Format a number with thousand separators.
+#[allow(dead_code)]
 fn format_count(n: u64) -> String {
     let s = n.to_string();
     let mut result = String::new();
@@ -248,16 +263,36 @@ fn parse_category(s: &str) -> fs_core::FileCategory {
 
 fn main() -> Result<()> {
     color_eyre::install()?;
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::from_default_env()
-                .add_directive("fs=info".parse()?),
-        )
-        .init();
 
     let cli = Cli::parse();
 
+    // Set NO_COLOR if requested (before any output)
+    if cli.no_color {
+        // SAFETY: set_var is called before any threads are spawned, at the
+        // very start of main, so there are no concurrent reads of the env.
+        unsafe { std::env::set_var("NO_COLOR", "1") };
+    }
+
+    // Default to warn unless --verbose or RUST_LOG is set
+    let env_filter = if std::env::var("RUST_LOG").is_ok() {
+        tracing_subscriber::EnvFilter::from_default_env()
+    } else if cli.verbose {
+        tracing_subscriber::EnvFilter::new("info")
+    } else {
+        tracing_subscriber::EnvFilter::new("warn")
+    };
+
+    tracing_subscriber::fmt()
+        .with_env_filter(env_filter)
+        .init();
+
     match cli.command {
+        // --- Shell completions ---
+        Commands::Completions { shell } => {
+            let mut cmd = Cli::command();
+            clap_complete::generate(shell, &mut cmd, "fs", &mut std::io::stdout());
+        }
+
         // --- Index-based commands (use SQLite) ---
         Commands::Index { path, fresh, exclude } => {
             let config = fs_core::config::load();
@@ -338,9 +373,33 @@ fn main() -> Result<()> {
         }
 
         #[cfg(feature = "grep")]
-        Commands::Grep { pattern, path, file_type: _, ignore_case: _, after: _, before: _ } => {
-            let _ = (pattern, path);
-            eprintln!("fs grep — coming soon! (ripgrep replacement using `grep-*` crates)");
+        Commands::Grep { pattern, path, file_type, ignore_case, after, before } => {
+            let query = fs_grep::GrepQuery {
+                pattern,
+                path: PathBuf::from(&path),
+                case_insensitive: ignore_case,
+                file_type,
+                context_before: before.unwrap_or(0),
+                context_after: after.unwrap_or(0),
+            };
+            let matches = fs_grep::search(query)?;
+            if cli.json {
+                let json_matches: Vec<serde_json::Value> = matches.iter().map(|m| {
+                    serde_json::json!({
+                        "path": m.path.to_string_lossy(),
+                        "line_number": m.line_number,
+                        "line_content": m.line_content,
+                        "match_ranges": m.match_ranges.iter()
+                            .map(|r| serde_json::json!({"start": r.start, "end": r.end}))
+                            .collect::<Vec<_>>(),
+                    })
+                }).collect();
+                println!("{}", serde_json::to_string_pretty(&json_matches)?);
+            } else {
+                let output = fs_grep::printer::format_matches(&matches);
+                print!("{output}");
+                eprintln!("\n{} matches found.", matches.len());
+            }
         }
 
         #[cfg(feature = "fuzzy")]
@@ -349,15 +408,89 @@ fn main() -> Result<()> {
         }
 
         #[cfg(feature = "listing")]
-        Commands::Ls { path, long: _, all: _, tree: _, level: _, sort: _, git: _ } => {
-            let _ = path;
-            eprintln!("fs ls — coming soon! (eza replacement)");
+        Commands::Ls { path, long, all, tree, level, sort, git } => {
+            let target = PathBuf::from(&path);
+            let opts = fs_listing::ListOptions {
+                long,
+                all,
+                tree,
+                level,
+                sort,
+                git,
+            };
+            let entries = fs_listing::list(&target, &opts)
+                .map_err(|e| color_eyre::eyre::eyre!("{e}"))?;
+
+            if cli.json {
+                let json_entries: Vec<serde_json::Value> = entries
+                    .iter()
+                    .map(|e| {
+                        serde_json::json!({
+                            "name": e.name,
+                            "path": e.path,
+                            "size": e.size,
+                            "modified": e.modified,
+                            "is_dir": e.is_dir,
+                            "is_symlink": e.is_symlink,
+                            "permissions": e.permissions,
+                            "owner": e.owner,
+                            "group": e.group,
+                            "git_status": e.git_status.map(|s| s.as_char().to_string()),
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&json_entries)?);
+            } else {
+                let lines = fs_listing::format_entries(&entries, &opts);
+                for line in &lines {
+                    println!("{line}");
+                }
+            }
         }
 
         #[cfg(feature = "preview")]
-        Commands::Cat { files, line_range: _ } => {
-            let _ = files;
-            eprintln!("fs cat — coming soon! (bat replacement using syntect)");
+        Commands::Cat { files, line_range } => {
+            let parsed_range = line_range.as_deref().and_then(|r| {
+                let parts: Vec<&str> = r.split(':').collect();
+                if parts.len() == 2 {
+                    let start = parts[0].parse::<usize>().ok()?;
+                    let end = parts[1].parse::<usize>().ok()?;
+                    Some((start, end))
+                } else {
+                    None
+                }
+            });
+
+            for file in &files {
+                let path = PathBuf::from(file);
+                // Print header
+                println!("{}", fs_preview::header::file_header(&path));
+
+                let opts = fs_preview::PreviewOptions {
+                    line_range: parsed_range,
+                    ..Default::default()
+                };
+
+                match fs_preview::highlight(&path, opts) {
+                    Ok(lines) => {
+                        let width = lines
+                            .last()
+                            .map(|l| l.line_number.to_string().len())
+                            .unwrap_or(1);
+                        for line in &lines {
+                            println!(
+                                "\x1b[90m{:>width$}\x1b[0m  {}",
+                                line.line_number,
+                                line.content,
+                                width = width,
+                            );
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("Error previewing {file}: {e}");
+                    }
+                }
+            }
         }
 
         #[cfg(feature = "usage")]
@@ -374,14 +507,105 @@ fn main() -> Result<()> {
 
         #[cfg(feature = "cleanup")]
         Commands::Clean { path } => {
-            let _ = path;
-            eprintln!("fs clean — coming soon! (interactive cleanup)");
+            let target = PathBuf::from(&path);
+            let recommendations = fs_cleanup::recommend(&target)
+                .map_err(|e| color_eyre::eyre::eyre!("{e}"))?;
+
+            if recommendations.is_empty() {
+                println!("No cleanup recommendations found.");
+            } else {
+                let total_savings: u64 = recommendations.iter().map(|r| r.size).sum();
+
+                // Group by kind
+                let large: Vec<_> = recommendations.iter()
+                    .filter(|r| r.kind == fs_cleanup::RecommendationKind::LargeFile)
+                    .collect();
+                let old: Vec<_> = recommendations.iter()
+                    .filter(|r| r.kind == fs_cleanup::RecommendationKind::OldFile)
+                    .collect();
+                let cache: Vec<_> = recommendations.iter()
+                    .filter(|r| r.kind == fs_cleanup::RecommendationKind::CacheDir)
+                    .collect();
+
+                if !cache.is_empty() {
+                    println!("Cache/build directories:");
+                    for r in &cache {
+                        println!("  {:>10}  {}", fs_cleanup::format_size(r.size), r.path.display());
+                    }
+                    println!();
+                }
+
+                if !large.is_empty() {
+                    println!("Large files (>100 MB):");
+                    for r in large.iter().take(20) {
+                        println!("  {:>10}  {}", fs_cleanup::format_size(r.size), r.path.display());
+                    }
+                    if large.len() > 20 {
+                        println!("  ... and {} more", large.len() - 20);
+                    }
+                    println!();
+                }
+
+                if !old.is_empty() {
+                    println!("Old files (not modified in 1+ year):");
+                    for r in old.iter().take(20) {
+                        println!("  {:>10}  {}", fs_cleanup::format_size(r.size), r.path.display());
+                    }
+                    if old.len() > 20 {
+                        println!("  ... and {} more", old.len() - 20);
+                    }
+                    println!();
+                }
+
+                println!("Total potential savings: {}", fs_cleanup::format_size(total_savings));
+            }
         }
 
         #[cfg(feature = "cleanup")]
         Commands::Dupes { path } => {
-            let _ = path;
-            eprintln!("fs dupes — coming soon! (duplicate detection)");
+            let target = PathBuf::from(&path);
+            let opts = fs_cleanup::DupeOptions::default();
+
+            let pb = indicatif::ProgressBar::new_spinner();
+            pb.set_style(indicatif::ProgressStyle::with_template(
+                "{spinner:.cyan} {msg} [{elapsed_precise}]",
+            )?);
+            pb.enable_steady_tick(std::time::Duration::from_millis(100));
+
+            let groups = fs_cleanup::find_duplicates(&target, opts, |prog| {
+                pb.set_message(format!(
+                    "[{}] {}/{}",
+                    prog.phase, prog.processed, prog.total,
+                ));
+            }).map_err(|e| color_eyre::eyre::eyre!("{e}"))?;
+
+            pb.finish_and_clear();
+
+            if groups.is_empty() {
+                println!("No duplicate files found.");
+            } else {
+                let total_wasted: u64 = groups.iter().map(|g| g.wasted_bytes).sum();
+
+                for (i, group) in groups.iter().enumerate() {
+                    println!(
+                        "Group {} — {} each, {} wasted ({} files)",
+                        i + 1,
+                        fs_cleanup::format_size(group.file_size),
+                        fs_cleanup::format_size(group.wasted_bytes),
+                        group.paths.len(),
+                    );
+                    for p in &group.paths {
+                        println!("  {}", p.display());
+                    }
+                    println!();
+                }
+
+                println!(
+                    "{} duplicate groups, {} total wasted",
+                    groups.len(),
+                    fs_cleanup::format_size(total_wasted),
+                );
+            }
         }
 
         #[cfg(feature = "disks")]

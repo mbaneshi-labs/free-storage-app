@@ -12,5 +12,6 @@ ignore.workspace = true
 regex.workspace = true
 globset.workspace = true
 rayon.workspace = true
+serde.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
