@@ -51,10 +51,10 @@ free-storage-app/
     disks/             # duf replacement
     codestats/         # tokei replacement
     cleanup/           # dedup + recommendations
-    daemon/            # stub -- filesystem watcher
+    daemon/            # filesystem watcher (fully implemented)
     tui/               # ratatui TUI (8 screens)
     server/            # axum server (12 endpoints)
-    cli/               # `fs` binary (18 commands)
+    cli/               # `fs` binary (20 commands)
   frontend/            # SvelteKit 2 + Svelte 5 + Tailwind 4
   docs/                # Documentation + GitHub Pages site
   project/             # Sprint plans, specs, progress tracking
@@ -71,11 +71,12 @@ The binary is named `fs`. It is built from the `cli` crate.
    ```bash
    cargo clippy -- -D warnings    # must pass clean (0 warnings)
    cargo fmt --check               # must pass
-   cargo test                      # must pass (53+ tests)
+   cargo test                      # must pass (83+ tests)
    cd frontend && npm run check    # must pass (if frontend changed)
    ```
 4. Commit with conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`
 5. Open a PR, describe your changes
+6. CI runs automatically on every PR (GitHub Actions: build, test, clippy)
 
 ## Code Style
 
@@ -108,6 +109,10 @@ The binary is named `fs`. It is built from the `cli` crate.
 | TUI | Snapshot tests using ratatui's `TestBackend` (planned) |
 | Server | Integration tests with axum test utilities (planned) |
 | Frontend | Component tests with vitest (planned) |
+
+## Configuration
+
+The project supports a config file at `~/.config/fs/config.toml`. Use `fs config init` to create a default config, `fs config show` to view it, and `fs config edit` to open it in your editor. The config controls default scan roots, exclude patterns, theme, server port, and daemon behavior.
 
 ## Adding Dependencies
 

@@ -68,6 +68,30 @@
 
 ---
 
+## Sprint 5 -- Security + Quality -- DONE
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Security fix: path traversal prevention in server endpoints | Done |
+| 2 | Integration tests for CLI and API | Done |
+| 3 | `format_size` dedup across crates (single implementation in core) | Done |
+| 4 | CLI split into command modules (one file per subcommand) | Done |
+| 5 | Enum sorts for consistent output ordering | Done |
+| 6 | Misc fixes (warnings, dead code, edge cases) | Done |
+
+---
+
+## Sprint 6 -- CI/CD + Daemon + Config + Homebrew -- DONE
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | GitHub Actions CI/CD (build, test, clippy on every PR) | Done |
+| 2 | fs daemon fully implemented (start/stop/status, filesystem watching via notify-rs) | Done |
+| 3 | Config file support (`~/.config/fs/config.toml`, `fs config show/path/init/edit`) | Done |
+| 4 | Homebrew formula (`brew tap mbaneshi-labs/tap && brew install fs`) | Done |
+
+---
+
 ## Final Metrics
 
 | Metric | Count |
@@ -77,11 +101,11 @@
 | Lines of Rust | ~6,000 |
 | SvelteKit pages | 4 |
 | Total source files | 131 |
-| Tests passing | 53 |
+| Tests passing | 83 |
 | Compile warnings | 0 |
-| CLI commands | 18 |
+| CLI commands | 20 |
 | TUI screens | 8 |
 | REST API endpoints | 12 |
-| Binary size (release) | 9.4 MB |
-| Total agents used | 28 |
-| Total sprints | 4 + post-sprint |
+| Binary size (release) | 9.8 MB |
+| Stubs remaining | 0 |
+| Total sprints | 6 + post-sprint |

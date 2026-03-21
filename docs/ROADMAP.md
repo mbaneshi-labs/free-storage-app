@@ -55,17 +55,35 @@
 - [x] Documentation site on GitHub Pages (3 pages)
 - [x] 53 tests passing, 0 warnings
 
+## Sprint 5 -- Security + Quality -- DONE
+
+- [x] Security fix: path traversal prevention in server endpoints
+- [x] Integration tests for CLI and API
+- [x] `format_size` dedup across crates (single implementation in core)
+- [x] CLI split into command modules (one file per subcommand)
+- [x] Enum sorts for consistent output ordering
+- [x] Misc fixes (warnings, dead code, edge cases)
+- [x] ~70 tests passing
+
+## Sprint 6 -- CI/CD + Daemon + Config + Homebrew -- DONE
+
+- [x] GitHub Actions CI/CD (build, test, clippy on every PR)
+- [x] `fs daemon` fully implemented (start/stop/status, filesystem watching via notify-rs)
+- [x] Config file support (`~/.config/fs/config.toml`, `fs config show/path/init/edit`)
+- [x] Homebrew formula (`brew tap mbaneshi-labs/tap && brew install fs`)
+- [x] 83 tests passing, zero stubs remaining
+
 ## Future -- Not Yet Started
 
 ### High Priority
-- [ ] Cross-compilation (Linux x86_64/ARM64, macOS x86_64, Windows) + CI with GitHub Actions
-- [ ] `fs daemon` implementation -- background filesystem watcher for real-time index updates
+- [ ] Cross-compilation targets -- add Linux x86_64/ARM64, macOS x86_64, Windows to CI workflow
+- [x] ~~`fs daemon` implementation~~ -- DONE (Sprint 6)
 - [ ] TUI screen polish -- CPU history sparklines fill over time, Files screen search/filter
-- [ ] More tests -- integration tests for CLI output, TUI rendering (TestBackend), API responses
+- [x] ~~More tests~~ -- 83 tests now (integration tests added Sprint 5). TUI/API snapshot tests still planned.
 
 ### Medium Priority
 - [ ] Performance benchmarks -- compare `fs find` vs `fd`, `fs grep` vs `rg`, `fs usage` vs `dust`
-- [ ] Configuration file -- `~/.config/fs/config.toml` for defaults, excludes, theme, port
+- [x] ~~Configuration file~~ -- DONE (Sprint 6)
 - [ ] Content search indexing -- extend SQLite index for trigram-based content search
 - [ ] Web dashboard charts -- LayerChart or D3 visualizations (treemap, pie, timeline)
 - [ ] File operations -- `fs mv`, `fs cp`, `fs rm` with preview and undo
@@ -80,6 +98,6 @@
 
 ### Community / Open Source
 - [ ] Issue templates -- bug report and feature request templates
-- [ ] CI/CD pipeline -- GitHub Actions for build, test, clippy, release
-- [ ] Package managers -- Homebrew formula, AUR package, Nix flake
+- [x] ~~CI/CD pipeline~~ -- DONE (Sprint 6)
+- [x] ~~Homebrew formula~~ -- DONE (Sprint 6). AUR package, Nix flake still planned.
 - [ ] Localization -- i18n support

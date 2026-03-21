@@ -1,6 +1,6 @@
 # fs — Project Final Report
 
-**Date:** 2026-03-21
+**Date:** 2026-03-22 (updated after Sprint 6)
 **Repository:** https://github.com/mbaneshi-labs/free-storage-app
 **Documentation:** https://mbaneshi-labs.github.io/free-storage-app/
 **Release:** https://github.com/mbaneshi-labs/free-storage-app/releases/tag/v0.1.0
@@ -9,9 +9,9 @@
 
 ## Executive Summary
 
-`fs` is a unified file, directory, and system operations tool built from scratch in Rust with a SvelteKit web frontend. A single 9.4 MB binary replaces 11 standalone CLI tools (fd, ripgrep, fzf, eza, bat, dust, ncdu, duf, btop, procs, tokei) and adds a rich terminal UI and web dashboard.
+`fs` is a unified file, directory, and system operations tool built from scratch in Rust with a SvelteKit web frontend. A single 9.8 MB binary replaces 11 standalone CLI tools (fd, ripgrep, fzf, eza, bat, dust, ncdu, duf, btop, procs, tokei) and adds a rich terminal UI and web dashboard.
 
-The project was built across 4 sprints using 28 parallel AI agents, going from an empty directory to a fully functional, tested, documented, and shipped open-source tool in a single session.
+The project was built across 6 sprints using parallel AI agents, going from an empty directory to a fully functional, tested, documented, and shipped open-source tool with CI/CD, a working daemon, config file support, and a Homebrew formula.
 
 ---
 
@@ -19,7 +19,7 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 
 ### Binary
 - **Name:** `fs`
-- **Size:** 9.4 MB (release, LTO + strip)
+- **Size:** 9.8 MB (release, LTO + strip)
 - **Location:** `/Users/bm/free-storage-app/target/release/fs`
 - **Installed:** `~/.local/bin/fs`
 - **Version:** 0.1.0
@@ -32,11 +32,11 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 | Lines of Rust | ~6,000 |
 | SvelteKit pages | 4 |
 | Total source files | 131 |
-| Tests passing | 53 |
+| Tests passing | 83 |
 | Compile warnings | 0 |
 | Compile errors | 0 |
 
-### CLI Commands (18 total)
+### CLI Commands (20 total)
 
 | Command | Replaces | Status | --json |
 |---------|----------|--------|--------|
@@ -57,7 +57,8 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 | `fs tui` | — | Working | — |
 | `fs serve` | — | Working | — |
 | `fs completions` | — | Working | — |
-| `fs daemon` | — | Stub | — |
+| `fs config` | — | Working | — |
+| `fs daemon` | — | Working | — |
 
 ### TUI (8 screens)
 
@@ -158,7 +159,15 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 - **Agents:** 2
 - **Delivered:** GitHub Release v0.1.0 with binary, documentation site on GitHub Pages
 
-**Total: 28 agents across 4 sprints + post-sprint**
+### Sprint 5 — Security + Quality
+- **Delivered:** Security fix (path traversal prevention), integration tests, `format_size` dedup across crates, CLI split into command modules, enum sorts, misc fixes
+- **Tests:** 53 → ~70
+
+### Sprint 6 — CI/CD + Daemon + Config + Homebrew
+- **Delivered:** GitHub Actions CI/CD (build, test, clippy on PR), fs daemon fully implemented (start/stop/status with filesystem watching), config file support (`~/.config/fs/config.toml` with show/path/init/edit subcommands), Homebrew formula
+- **Tests:** ~70 → 83
+
+**Total: 6 sprints + post-sprint**
 
 ---
 
@@ -197,14 +206,14 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 ## Potential Next Steps
 
 ### High Priority
-1. **Cross-compilation** — Build for Linux x86_64/ARM64, macOS x86_64, Windows. Add CI with GitHub Actions to auto-build on tag push.
-2. **fs daemon** — Background filesystem watcher (notify-rs) for real-time index updates. The crate exists as a stub.
+1. **Cross-compilation** — Build for Linux x86_64/ARM64, macOS x86_64, Windows. CI with GitHub Actions is now in place (Sprint 6); cross-compilation targets can be added to the workflow.
+2. ~~**fs daemon**~~ — **DONE (Sprint 6).** Background filesystem watcher fully implemented with start/stop/status.
 3. **TUI screen polish** — The System screen needs CPU history sparklines to fill over time. The Files screen could use a search/filter within the current directory.
-4. **More tests** — Current 53 tests cover basics. Add integration tests for CLI output, TUI rendering (TestBackend), and API responses.
+4. ~~**More tests**~~ — **Partially done.** Now at 83 tests (up from 53). Integration tests added in Sprint 5. TUI rendering and API response tests still planned.
 
 ### Medium Priority
 5. **Performance benchmarks** — Compare `fs find` vs `fd`, `fs grep` vs `rg`, `fs usage` vs `dust` for speed parity claims.
-6. **Configuration file** — `~/.config/fs/config.toml` for default scan roots, exclude patterns, theme, server port. The config module exists but isn't fully wired.
+6. ~~**Configuration file**~~ — **DONE (Sprint 6).** `~/.config/fs/config.toml` with `fs config show/path/init/edit` subcommands.
 7. **Content search indexing** — Extend the SQLite index to support content search via trigram index, making `fs search` find inside files too.
 8. **Web dashboard charts** — Add LayerChart or D3 visualizations: disk usage treemap, storage timeline, category pie chart.
 9. **File operations** — Add `fs mv`, `fs cp`, `fs rm` with preview and undo support.
@@ -218,17 +227,17 @@ The project was built across 4 sprints using 28 parallel AI agents, going from a
 15. **AI integration** — Natural language queries: "find my largest video files from last month" → translates to `fs find` command.
 
 ### Community / Open Source
-16. **CONTRIBUTING.md** — Already exists but needs update for the new architecture.
+16. ~~**CONTRIBUTING.md**~~ — **DONE.** Updated with CI info and config system.
 17. **Issue templates** — Bug report and feature request templates on GitHub.
-18. **CI/CD pipeline** — GitHub Actions for: build, test, clippy, release binaries.
-19. **Package managers** — Homebrew formula, AUR package, Nix flake.
+18. ~~**CI/CD pipeline**~~ — **DONE (Sprint 6).** GitHub Actions for build, test, clippy on every PR.
+19. ~~**Homebrew formula**~~ — **DONE (Sprint 6).** `brew tap mbaneshi-labs/tap && brew install fs`.  AUR package, Nix flake still planned.
 20. **Localization** — i18n support for non-English users.
 
 ---
 
 ## Known Issues
 
-1. **`fs daemon`** — Still a stub, not implemented.
+1. ~~**`fs daemon`** — Still a stub, not implemented.~~ **RESOLVED in Sprint 6** — daemon is fully implemented (start/stop/status with filesystem watching via notify-rs).
 2. **TUI colors** — Fixed for dark terminals but not tested on light themes.
 3. **`fs serve` frontend embedding** — Works but the frontend build must exist at compile time. Missing build shows a "Not found" message.
 4. **Disk at 91% capacity** — User's disk is nearly full (82 GB free of 926 GB). The tool correctly shows this but can't fix it.
@@ -262,10 +271,10 @@ free-storage-app/
 │   ├── disks/              # duf replacement (sysinfo)
 │   ├── codestats/          # tokei replacement (tokei library)
 │   ├── cleanup/            # dedup + recommendations (blake3, xxh3)
-│   ├── daemon/             # stub — filesystem watcher
+│   ├── daemon/             # filesystem watcher (fully implemented)
 │   ├── tui/                # ratatui TUI with 8 screens
 │   ├── server/             # axum server with 12 endpoints
-│   └── cli/                # clap binary with 18 commands
+│   └── cli/                # clap binary with 20 commands
 ├── frontend/
 │   ├── src/routes/         # 4 SvelteKit pages
 │   ├── src/lib/api/        # Typed API client
@@ -288,4 +297,4 @@ free-storage-app/
 
 ---
 
-*Report generated 2026-03-21. Project built with Claude Opus 4.6 (1M context) using 28 parallel agents across 4 sprints.*
+*Report updated 2026-03-22 after Sprint 6. Project built with Claude Opus 4.6 (1M context) across 6 sprints.*

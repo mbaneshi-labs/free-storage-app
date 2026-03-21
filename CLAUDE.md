@@ -6,7 +6,7 @@
 - **12 feature crates** (`finder`, `grep`, `fuzzy`, `usage`, `preview`, `listing`, `system`, `procs`, `disks`, `codestats`, `cleanup`, `daemon`)
 - **3 integration crates** (`cli`, `tui`, `server`)
 
-The binary is named `fs`. A single 9.4 MB release binary replaces 11 standalone CLI tools.
+The binary is named `fs`. A single 9.8 MB release binary replaces 11 standalone CLI tools. CI/CD runs via GitHub Actions on every PR.
 
 ## Build Commands
 ```bash
@@ -16,7 +16,7 @@ cargo run -p fs-tool -- tui              # launch TUI
 cargo run -p fs-tool -- serve            # start API server
 cargo run -p fs-tool -- grep PATTERN     # search file contents
 cd frontend && npm run dev               # start SvelteKit dev server
-cargo test                               # run all tests (53 tests)
+cargo test                               # run all tests (83 tests)
 cargo clippy -- -D warnings              # lint (must pass with 0 warnings)
 cd frontend && npm run check             # Svelte type-check
 make build                               # full build via Makefile
@@ -48,7 +48,7 @@ make install                             # install to ~/.local/bin/fs
 - Unit tests inline in each module (`#[cfg(test)]`)
 - Integration tests in individual crate `tests/` directories
 - Frontend tests with vitest
-- Run `cargo test` before committing (53 tests must pass)
+- Run `cargo test` before committing (83 tests must pass)
 
 ## File Naming
 - Rust: snake_case modules, one type per file when the type is large
@@ -69,8 +69,8 @@ crates/
   disks/       -- duf replacement (sysinfo)
   codestats/   -- tokei replacement (tokei library)
   cleanup/     -- dedup + recommendations (blake3, xxh3)
-  daemon/      -- stub -- filesystem watcher (notify)
+  daemon/      -- filesystem watcher (notify) -- fully implemented
   tui/         -- ratatui TUI with 8 screens
   server/      -- axum server with 12 REST endpoints
-  cli/         -- clap binary with 18 commands
+  cli/         -- clap binary with 20 commands (includes config, daemon)
 ```

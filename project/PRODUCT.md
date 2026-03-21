@@ -1,7 +1,7 @@
 # fs -- Product Document
 
 ## Product Vision
-One unified tool for all file, directory, and system operations. Replaces 11 CLI tools with a single 9.4 MB Rust binary that has 18 CLI subcommands, a rich TUI with 8 screens, and an embedded web dashboard with 4 pages.
+One unified tool for all file, directory, and system operations. Replaces 11 CLI tools with a single 9.8 MB Rust binary that has 20 CLI subcommands, a rich TUI with 8 screens, and an embedded web dashboard with 4 pages. Ships with CI/CD, a background daemon, config file support, and a Homebrew formula.
 
 ## Target User
 Developers, sysadmins, power users who currently juggle fd, rg, fzf, dust, bat, eza, htop, etc.
@@ -14,7 +14,7 @@ Developers, sysadmins, power users who currently juggle fd, rg, fzf, dust, bat, 
 
 ## What Shipped (v0.1.0)
 
-### CLI Commands (18)
+### CLI Commands (20)
 | Command | Replaces | --json |
 |---------|----------|--------|
 | `fs find` | fd | Yes |
@@ -34,7 +34,8 @@ Developers, sysadmins, power users who currently juggle fd, rg, fzf, dust, bat, 
 | `fs tui` | -- | -- |
 | `fs serve` | -- | -- |
 | `fs completions` | -- | -- |
-| `fs daemon` | -- | Stub |
+| `fs config` | -- | -- |
+| `fs daemon` | -- | -- |
 
 ### TUI (8 screens)
 Dashboard, Files, Find, Grep, Usage, System, Cleanup, Help -- all working with keyboard navigation and auto-refresh.
@@ -56,12 +57,13 @@ health, disks, system, ps, stats, find, usage, grep, cleanup/recommend, cleanup/
 - SvelteKit frontend embedded in binary via rust-embed
 
 ## Quality Metrics (actual)
-- 53 tests passing
+- 83 tests passing (zero stubs remaining)
 - 0 compile warnings (`cargo clippy -- -D warnings` clean)
 - 0 compile errors
 - ~6,000 lines of Rust across ~80 source files
-- 9.4 MB release binary (LTO + strip)
+- 9.8 MB release binary (LTO + strip)
 - 131 total source files
+- CI/CD via GitHub Actions (build + test + clippy on every PR)
 
 ## Quality Bar
 - Every crate compiles with `cargo clippy -- -D warnings`
@@ -70,8 +72,8 @@ health, disks, system, ps, stats, find, usage, grep, cleanup/recommend, cleanup/
 - Output matches or exceeds the tool it replaces
 
 ## Known Limitations
-1. `fs daemon` is a stub -- not yet implemented
+1. ~~`fs daemon` is a stub~~ -- **Resolved in Sprint 6.** Daemon is fully implemented.
 2. TUI colors optimized for dark terminals only
 3. Frontend must be built before Rust compile for embedding to work
 4. No Windows support (uses Unix-specific APIs)
-5. No cross-compilation CI yet (macOS ARM64 only)
+5. CI is in place (GitHub Actions); cross-compilation targets (Linux, Windows) not yet added

@@ -2,9 +2,9 @@
 
 ## Vision
 
-`fs` is a unified file/directory/system operations tool. One 9.4 MB binary that replaces fd, fzf, rg, dust, bat, eza, ncdu, duf, btop, procs, and tokei -- all built from scratch in Rust with a shared core, rich TUI (8 screens), embedded web UI (4 pages), and 12 REST API endpoints.
+`fs` is a unified file/directory/system operations tool. One 9.8 MB binary that replaces fd, fzf, rg, dust, bat, eza, ncdu, duf, btop, procs, and tokei -- all built from scratch in Rust with a shared core, rich TUI (8 screens), embedded web UI (4 pages), 12 REST API endpoints, a background daemon, and config file support. CI/CD runs via GitHub Actions.
 
-## CLI Commands (18 total)
+## CLI Commands (20 total)
 
 ```
 fs find [PATTERN] [PATH]     # fd     -- find files by name/type/size/date
@@ -24,7 +24,8 @@ fs search [QUERY]            # search -- query the index
 fs tui                       # tui    -- unified terminal UI
 fs serve                     # web    -- start web dashboard
 fs completions [SHELL]       # shell  -- generate shell completions
-fs daemon start|stop|status  # daemon -- background service (stub)
+fs config show|path|init|edit # config -- manage configuration file
+fs daemon start|stop|status  # daemon -- background filesystem watcher
 ```
 
 ## System Diagram
@@ -34,7 +35,7 @@ fs daemon start|stop|status  # daemon -- background service (stub)
 |                          fs binary                               |
 |  +-------------------+  +-------------------+  +--------------+ |
 |  |   CLI (clap)      |  |   TUI (ratatui)   |  | Server (axum)| |
-|  | 18 subcommands    |  | 8 screens         |  | 12 endpoints | |
+|  | 20 subcommands    |  | 8 screens         |  | 12 endpoints | |
 |  +--------+----------+  +--------+----------+  +------+-------+ |
 |           +------------------------+-----------------------+     |
 |                                    |                             |
@@ -99,10 +100,10 @@ crates/
   disks/       # Disk/mount overview (sysinfo) -- replaces duf
   codestats/   # Code statistics (tokei as library) -- replaces tokei
   cleanup/     # Dedup + cleanup recommendations (xxh3 + blake3) -- replaces ncdu
-  daemon/      # Background watcher + indexer stub (notify, tokio)
+  daemon/      # Background watcher + indexer (notify, tokio) -- fully implemented
   tui/         # Unified TUI with 8 screens (ratatui + crossterm)
   server/      # axum REST API (12 endpoints) + embedded SvelteKit
-  cli/         # The `fs` binary with all 18 subcommands (clap 4)
+  cli/         # The `fs` binary with all 20 subcommands (clap 4)
 ```
 
 ## Data Flow
@@ -170,13 +171,23 @@ Every subcommand outputs one-path-per-line by default. `--json` flag on supporte
 Global: 1-7 switch tabs | Tab/Shift+Tab cycle | ? help | q quit
 ```
 
-## Daemon (stub)
+## Daemon
 
-Optional background service (not yet implemented) planned to provide:
+Background service (fully implemented in Sprint 6) providing:
 - Filesystem watching (notify-rs, debounced)
 - Background index maintenance (SQLite)
-- Periodic re-scan (configurable)
+- Periodic re-scan (configurable via `~/.config/fs/config.toml`)
 - Background dedup hash computation
 - Unix socket IPC for instant CLI/TUI queries
 
 Lifecycle: `fs daemon start` / `fs daemon stop` / `fs daemon status`
+
+## Config System
+
+Configuration lives at `~/.config/fs/config.toml` (XDG-compliant). Managed via:
+- `fs config init` -- create default config file
+- `fs config show` -- display current configuration
+- `fs config path` -- print config file path
+- `fs config edit` -- open config in `$EDITOR`
+
+Settings include: default scan roots, exclude patterns, theme, server port, daemon behavior.
