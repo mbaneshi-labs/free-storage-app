@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import {
 		fetchSystem,
 		fetchDisks,
@@ -10,6 +9,7 @@
 	let system: SystemSnapshot | null = $state(null);
 	let disks: MountInfo[] | null = $state(null);
 	let error: string | null = $state(null);
+	let lastUpdate: Date | null = $state(null);
 
 	function formatBytes(bytes: number): string {
 		if (bytes === 0) return '0 B';
@@ -45,21 +45,38 @@
 		return 'bg-red-500';
 	}
 
-	onMount(async () => {
+	async function refresh() {
 		try {
 			[system, disks] = await Promise.all([fetchSystem(), fetchDisks()]);
+			error = null;
+			lastUpdate = new Date();
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Failed to load system data';
 		}
+	}
+
+	// Auto-refresh every 5 seconds using $effect
+	$effect(() => {
+		refresh();
+		const interval = setInterval(refresh, 5000);
+		return () => clearInterval(interval);
 	});
 </script>
 
 <div class="space-y-6">
-	<h1 class="text-2xl font-semibold">Dashboard</h1>
+	<div class="flex items-center justify-between">
+		<h1 class="text-2xl font-semibold">Dashboard</h1>
+		{#if lastUpdate}
+			<span class="text-xs text-gray-500">
+				Updated {lastUpdate.toLocaleTimeString()}
+			</span>
+		{/if}
+	</div>
 
 	{#if error}
 		<div class="rounded-lg border border-red-800 bg-red-950 p-4 text-red-300">
-			{error}
+			<p class="font-medium">Connection Error</p>
+			<p class="mt-1 text-sm">{error}</p>
 		</div>
 	{/if}
 
@@ -113,7 +130,13 @@
 			</div>
 		</div>
 	{:else if !error}
-		<div class="text-gray-500">Loading system info...</div>
+		<div class="flex items-center gap-2 text-gray-500">
+			<svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+			</svg>
+			Loading system info...
+		</div>
 	{/if}
 
 	{#if disks}
@@ -133,8 +156,8 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each disks as disk}
-							<tr class="border-b border-gray-700/50 hover:bg-gray-700/30">
+						{#each disks as disk, i}
+							<tr class="border-b border-gray-700/50 hover:bg-gray-700/30 {i % 2 === 1 ? 'bg-gray-800/50' : ''}">
 								<td class="px-4 py-2 font-mono text-xs">{disk.mount_point}</td>
 								<td class="px-4 py-2 text-gray-400">{disk.name}</td>
 								<td class="px-4 py-2 text-gray-500">{disk.fs_type}</td>

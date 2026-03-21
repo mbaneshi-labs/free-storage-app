@@ -202,3 +202,108 @@ pub async fn grep(Query(params): Query<GrepParams>) -> impl IntoResponse {
     })
     .await
 }
+
+// ---------------------------------------------------------------------------
+// GET /api/cleanup/recommend?path=~
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct CleanupRecommendParams {
+    #[serde(default = "default_home")]
+    pub path: String,
+}
+
+fn default_home() -> String {
+    "~".into()
+}
+
+/// Expand `~` to the user's home directory.
+fn expand_tilde(p: &str) -> std::path::PathBuf {
+    if p.starts_with('~') {
+        if let Some(home) = dirs::home_dir() {
+            return home.join(p.strip_prefix("~/").unwrap_or(&p[1..]));
+        }
+    }
+    std::path::PathBuf::from(p)
+}
+
+/// Get cleanup recommendations for a directory.
+pub async fn cleanup_recommend(
+    Query(params): Query<CleanupRecommendParams>,
+) -> impl IntoResponse {
+    blocking(move || {
+        let path = expand_tilde(&params.path);
+        fs_cleanup::recommend(&path).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/cleanup/dupes?path=.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct CleanupDupesParams {
+    #[serde(default = "default_dot")]
+    pub path: String,
+}
+
+/// Find duplicate files under a directory.
+pub async fn cleanup_dupes(Query(params): Query<CleanupDupesParams>) -> impl IntoResponse {
+    blocking(move || {
+        let path = expand_tilde(&params.path);
+        let opts = fs_cleanup::DupeOptions::default();
+        fs_cleanup::find_duplicates(&path, opts, |_progress| {}).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/ls?path=.&long=true&all=false&git=false
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct LsParams {
+    #[serde(default = "default_dot")]
+    pub path: String,
+    #[serde(default)]
+    pub long: bool,
+    #[serde(default)]
+    pub all: bool,
+    #[serde(default)]
+    pub git: bool,
+}
+
+/// List directory contents.
+pub async fn ls(Query(params): Query<LsParams>) -> impl IntoResponse {
+    blocking(move || {
+        let path = expand_tilde(&params.path);
+        let opts = fs_listing::ListOptions {
+            long: params.long,
+            all: params.all,
+            git: params.git,
+            ..Default::default()
+        };
+        fs_listing::list(&path, &opts).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/cat?path=src/main.rs
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct CatParams {
+    pub path: String,
+}
+
+/// Preview a file with syntax highlighting.
+pub async fn cat(Query(params): Query<CatParams>) -> impl IntoResponse {
+    blocking(move || {
+        let path = expand_tilde(&params.path);
+        let opts = fs_preview::PreviewOptions::default();
+        fs_preview::highlight(&path, opts).map_err(|e| e.to_string())
+    })
+    .await
+}

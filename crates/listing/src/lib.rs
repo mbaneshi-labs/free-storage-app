@@ -12,6 +12,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use lscolors::LsColors;
+use serde::Serialize;
 
 /// Errors that can occur during listing.
 #[derive(Debug, thiserror::Error)]
@@ -55,7 +56,7 @@ impl Default for ListOptions {
 }
 
 /// A single entry in a directory listing.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ListEntry {
     /// File or directory name.
     pub name: String,

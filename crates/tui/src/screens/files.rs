@@ -177,7 +177,7 @@ impl Screen for FilesScreen {
                 };
                 let line = Line::from(vec![
                     Span::styled(&entry.name, name_style),
-                    Span::styled(size_str, Style::default().fg(Color::DarkGray)),
+                    Span::styled(size_str, Style::default().fg(Color::Gray)),
                 ]);
                 ListItem::new(line)
             })
@@ -187,10 +187,14 @@ impl Screen for FilesScreen {
             .block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(dir_title),
             )
-            .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+            .highlight_style(
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
+            );
 
         let mut list_state = ListState::default();
         if !self.entries.is_empty() {
@@ -212,7 +216,7 @@ impl Screen for FilesScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Preview "),
                 )
                 .wrap(Wrap { trim: false });
@@ -223,11 +227,11 @@ impl Screen for FilesScreen {
             } else {
                 "No preview available"
             })
-            .style(Style::default().fg(Color::DarkGray))
+            .style(Style::default().fg(Color::Gray))
             .block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(preview_title.as_str()),
             );
             frame.render_widget(empty, chunks[1]);
@@ -240,7 +244,7 @@ impl Screen for FilesScreen {
                     Line::from(vec![
                         Span::styled(
                             format!("{:>4} ", i + 1),
-                            Style::default().fg(Color::DarkGray),
+                            Style::default().fg(Color::Gray),
                         ),
                         Span::raw(text),
                     ])
@@ -251,7 +255,7 @@ impl Screen for FilesScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(preview_title.as_str()),
                 )
                 .wrap(Wrap { trim: false });

@@ -43,7 +43,7 @@ impl Default for PreviewOptions {
 }
 
 /// A single highlighted line of output.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct HighlightedLine {
     /// 1-based line number.
     pub line_number: usize,

@@ -7,6 +7,7 @@
 	let loading = $state(false);
 	let pathInput = $state('.');
 	let currentPath = $state('.');
+	let pathHistory: string[] = $state([]);
 
 	function formatBytes(bytes: number): string {
 		if (bytes === 0) return '0 B';
@@ -20,6 +21,9 @@
 		error = null;
 		try {
 			tree = await fetchUsage(path, 3);
+			if (path !== currentPath) {
+				pathHistory = [...pathHistory, currentPath];
+			}
 			currentPath = path;
 			pathInput = path;
 		} catch (e) {
@@ -31,11 +35,27 @@
 
 	function handleSubmit(e: Event) {
 		e.preventDefault();
+		pathHistory = [];
 		loadUsage(pathInput);
 	}
 
 	function drillDown(path: string) {
 		loadUsage(path);
+	}
+
+	function goBack() {
+		if (pathHistory.length > 0) {
+			const prev = pathHistory[pathHistory.length - 1];
+			pathHistory = pathHistory.slice(0, -1);
+			currentPath = prev;
+			pathInput = prev;
+			loading = true;
+			error = null;
+			fetchUsage(prev, 3)
+				.then((t) => { tree = t; })
+				.catch((e) => { error = e instanceof Error ? e.message : 'Failed to load usage data'; })
+				.finally(() => { loading = false; });
+		}
 	}
 
 	onMount(() => {
@@ -65,14 +85,36 @@
 
 	{#if error}
 		<div class="rounded-lg border border-red-800 bg-red-950 p-4 text-red-300">
-			{error}
+			<p class="font-medium">Error</p>
+			<p class="mt-1 text-sm">{error}</p>
 		</div>
 	{/if}
 
-	{#if tree}
+	<!-- Loading spinner -->
+	{#if loading}
+		<div class="flex items-center justify-center gap-3 py-12">
+			<svg class="h-6 w-6 animate-spin text-blue-400" viewBox="0 0 24 24" fill="none">
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+			</svg>
+			<span class="text-gray-400">Analyzing disk usage...</span>
+		</div>
+	{/if}
+
+	{#if tree && !loading}
 		<div class="rounded-lg bg-gray-800 p-4">
 			<div class="mb-3 flex items-center justify-between">
-				<span class="font-mono text-sm text-gray-400">{currentPath}</span>
+				<div class="flex items-center gap-2">
+					{#if pathHistory.length > 0}
+						<button
+							onclick={goBack}
+							class="rounded px-2 py-1 text-xs text-gray-400 hover:bg-gray-700 hover:text-gray-200 transition-colors"
+						>
+							&larr; Back
+						</button>
+					{/if}
+					<span class="font-mono text-sm text-gray-400">{currentPath}</span>
+				</div>
 				<span class="text-sm font-medium">{formatBytes(tree.size)} total</span>
 			</div>
 
@@ -115,18 +157,22 @@
 
 					<!-- Children -->
 					{#if node.children.length > 0}
-						{#each node.children.toSorted((a, b) => b.size - a.size) as child}
+						{#each node.children.toSorted((a: DiskTree, b: DiskTree) => b.size - a.size) as child}
 							{@render treeNode(child, node.size, depth + 1)}
 						{/each}
 					{/if}
 				</div>
 			{/snippet}
 
-			{#each tree.children.toSorted((a, b) => b.size - a.size) as child}
-				{@render treeNode(child, tree.size, 0)}
-			{/each}
+			{#if tree.children.length > 0}
+				{#each tree.children.toSorted((a: DiskTree, b: DiskTree) => b.size - a.size) as child}
+					{@render treeNode(child, tree.size, 0)}
+				{/each}
+			{:else}
+				<div class="py-4 text-center text-sm text-gray-500">No children in this directory</div>
+			{/if}
 		</div>
 	{:else if !error && !loading}
-		<div class="text-gray-500">Loading usage data...</div>
+		<div class="text-gray-500">Enter a path and click Analyze to begin.</div>
 	{/if}
 </div>

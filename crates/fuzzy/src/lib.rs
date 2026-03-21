@@ -4,3 +4,7 @@
 
 pub mod matcher;
 pub mod picker;
+
+// Convenience re-exports
+pub use matcher::score;
+pub use picker::pick;

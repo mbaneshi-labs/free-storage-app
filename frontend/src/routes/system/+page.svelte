@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import {
 		fetchSystem,
 		fetchProcesses,
@@ -10,7 +9,8 @@
 	let system: SystemSnapshot | null = $state(null);
 	let processes: ProcessInfo[] = $state([]);
 	let error: string | null = $state(null);
-	let refreshTimer: ReturnType<typeof setInterval> | null = $state(null);
+	let refreshing = $state(false);
+	let lastUpdate: Date | null = $state(null);
 
 	function formatBytes(bytes: number): string {
 		if (bytes === 0) return '0 B';
@@ -32,30 +32,54 @@
 	}
 
 	async function refresh() {
+		refreshing = true;
 		try {
 			const [sys, procs] = await Promise.all([fetchSystem(), fetchProcesses('cpu')]);
 			system = sys;
 			processes = procs;
+			error = null;
+			lastUpdate = new Date();
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Failed to load data';
+		} finally {
+			refreshing = false;
 		}
 	}
 
-	onMount(() => {
+	// Auto-refresh every 2 seconds
+	$effect(() => {
 		refresh();
-		refreshTimer = setInterval(refresh, 2000);
-		return () => {
-			if (refreshTimer) clearInterval(refreshTimer);
-		};
+		const interval = setInterval(refresh, 2000);
+		return () => clearInterval(interval);
 	});
 </script>
 
 <div class="space-y-6">
-	<h1 class="text-2xl font-semibold">System Monitor</h1>
+	<div class="flex items-center justify-between">
+		<h1 class="text-2xl font-semibold">System Monitor</h1>
+		<div class="flex items-center gap-3">
+			{#if lastUpdate}
+				<span class="text-xs text-gray-500">
+					Updated {lastUpdate.toLocaleTimeString()}
+				</span>
+			{/if}
+			<button
+				onclick={refresh}
+				disabled={refreshing}
+				class="flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-sm text-gray-300 transition-colors hover:bg-gray-700 disabled:opacity-50"
+			>
+				<svg class="h-4 w-4 {refreshing ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M21 12a9 9 0 11-6.219-8.56" stroke-linecap="round"/>
+				</svg>
+				Refresh
+			</button>
+		</div>
+	</div>
 
 	{#if error}
 		<div class="rounded-lg border border-red-800 bg-red-950 p-4 text-red-300">
-			{error}
+			<p class="font-medium">Connection Error</p>
+			<p class="mt-1 text-sm">{error}</p>
 		</div>
 	{/if}
 
@@ -134,7 +158,10 @@
 
 		<!-- Process table -->
 		<div>
-			<h2 class="mb-3 text-lg font-medium">Processes</h2>
+			<div class="mb-3 flex items-center justify-between">
+				<h2 class="text-lg font-medium">Processes</h2>
+				<span class="text-xs text-gray-500">{processes.length} total, showing top 50</span>
+			</div>
 			<div class="overflow-x-auto rounded-lg bg-gray-800">
 				<table class="w-full text-sm">
 					<thead>
@@ -147,8 +174,8 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each processes.slice(0, 50) as proc}
-							<tr class="border-b border-gray-700/50 hover:bg-gray-700/30">
+						{#each processes.slice(0, 50) as proc, i}
+							<tr class="border-b border-gray-700/50 hover:bg-gray-700/30 {i % 2 === 1 ? 'bg-gray-750/30' : ''}" style="{i % 2 === 1 ? 'background-color: rgba(55, 65, 81, 0.2);' : ''}">
 								<td class="px-4 py-1.5 font-mono text-xs text-gray-400">{proc.pid}</td>
 								<td class="px-4 py-1.5 font-medium">{proc.name}</td>
 								<td class="px-4 py-1.5 text-right font-mono text-xs">
@@ -169,6 +196,12 @@
 			</div>
 		</div>
 	{:else if !error}
-		<div class="text-gray-500">Loading system info...</div>
+		<div class="flex items-center gap-2 text-gray-500">
+			<svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+			</svg>
+			Loading system info...
+		</div>
 	{/if}
 </div>

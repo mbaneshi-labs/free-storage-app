@@ -184,7 +184,7 @@ impl Screen for UsageScreen {
         let title = format!(" Usage: {} ", self.current_path.display());
         let block = Block::default()
             .borders(Borders::ALL)
-            .border_style(Style::default().fg(Color::DarkGray))
+            .border_style(Style::default().fg(Color::Gray))
             .title(title);
 
         if self.analyzing {

@@ -11,4 +11,5 @@ fs-core = { path = "../core" }
 nucleo-matcher.workspace = true
 ratatui.workspace = true
 crossterm.workspace = true
+color-eyre.workspace = true
 tracing.workspace = true

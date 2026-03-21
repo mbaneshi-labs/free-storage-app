@@ -41,8 +41,8 @@ pub fn draw(frame: &mut Frame, area: Rect, active_tab: usize) {
                 ])
             } else {
                 Line::from(vec![
-                    Span::styled(format!("[{num}]"), Style::default().fg(Color::DarkGray)),
-                    Span::styled(format!("{name}"), Style::default().fg(Color::DarkGray)),
+                    Span::styled(format!("[{num}]"), Style::default().fg(Color::Gray)),
+                    Span::styled(format!("{name}"), Style::default().fg(Color::Gray)),
                 ])
             }
         })
@@ -55,11 +55,11 @@ pub fn draw(frame: &mut Frame, area: Rect, active_tab: usize) {
                 .fg(Color::Cyan)
                 .add_modifier(Modifier::BOLD),
         )
-        .divider(Span::styled(" | ", Style::default().fg(Color::DarkGray)))
+        .divider(Span::styled(" | ", Style::default().fg(Color::Gray)))
         .block(
             Block::default()
                 .borders(Borders::BOTTOM)
-                .border_style(Style::default().fg(Color::DarkGray)),
+                .border_style(Style::default().fg(Color::Gray)),
         );
 
     frame.render_widget(tabs, area);

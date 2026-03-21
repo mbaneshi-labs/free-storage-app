@@ -10,6 +10,11 @@
 		{ href: '/usage', label: 'Usage', icon: '%' },
 		{ href: '/system', label: 'System', icon: '*' }
 	];
+
+	function isActive(href: string, pathname: string): boolean {
+		if (href === '/') return pathname === '/';
+		return pathname === href || pathname.startsWith(href + '/');
+	}
 </script>
 
 <div class="flex h-screen bg-gray-950 text-gray-100">
@@ -21,12 +26,16 @@
 		</div>
 		<div class="flex flex-1 flex-col gap-1 p-3">
 			{#each navItems as item}
+				{@const active = isActive(item.href, $page.url.pathname)}
 				<a
 					href={item.href}
-					class="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors {$page.url.pathname === item.href ? 'bg-gray-800 text-gray-100' : 'text-gray-400 hover:bg-gray-800 hover:text-gray-100'}"
+					class="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors {active ? 'bg-gray-800 text-gray-100 font-medium' : 'text-gray-400 hover:bg-gray-800/60 hover:text-gray-200'}"
 				>
-					<span class="font-mono text-xs {$page.url.pathname === item.href ? 'text-blue-400' : 'text-gray-600'}">{item.icon}</span>
+					<span class="font-mono text-xs {active ? 'text-blue-400' : 'text-gray-600'}">{item.icon}</span>
 					{item.label}
+					{#if active}
+						<span class="ml-auto h-1.5 w-1.5 rounded-full bg-blue-400"></span>
+					{/if}
 				</a>
 			{/each}
 		</div>

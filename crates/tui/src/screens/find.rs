@@ -198,7 +198,7 @@ impl Screen for FindScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Results "),
                 );
             frame.render_widget(err_widget, chunks[1]);
@@ -209,11 +209,11 @@ impl Screen for FindScreen {
                 "No results. Press Enter to search."
             };
             let empty_widget = Paragraph::new(empty_msg)
-                .style(Style::default().fg(Color::DarkGray))
+                .style(Style::default().fg(Color::Gray))
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Results (0) "),
                 );
             frame.render_widget(empty_widget, chunks[1]);
@@ -251,7 +251,7 @@ impl Screen for FindScreen {
             let list = List::new(items).block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(title),
             );
 

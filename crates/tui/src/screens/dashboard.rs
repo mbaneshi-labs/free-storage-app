@@ -92,7 +92,7 @@ impl Screen for DashboardScreen {
             let info = Paragraph::new(info_lines).block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(" System "),
             );
             frame.render_widget(info, chunks[0]);
@@ -107,7 +107,7 @@ impl Screen for DashboardScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" CPU "),
                 )
                 .gauge_style(Style::default().fg(Color::Cyan))
@@ -127,7 +127,7 @@ impl Screen for DashboardScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Memory "),
                 )
                 .gauge_style(Style::default().fg(Color::Green))
@@ -136,7 +136,9 @@ impl Screen for DashboardScreen {
             frame.render_widget(mem_gauge, chunks[2]);
         } else {
             let msg = Paragraph::new("Loading system info...")
-                .block(Block::default().borders(Borders::ALL).title(" System "));
+                .style(Style::default().fg(Color::White))
+                .block(Block::default().borders(Borders::ALL).title(" System ")
+                    .border_style(Style::default().fg(Color::White)));
             frame.render_widget(msg, chunks[0]);
         }
 
@@ -180,7 +182,7 @@ impl Screen for DashboardScreen {
         let table = Table::new(rows, widths).header(header).block(
             Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::DarkGray))
+                .border_style(Style::default().fg(Color::Gray))
                 .title(" Disks "),
         );
         frame.render_widget(table, chunks[3]);

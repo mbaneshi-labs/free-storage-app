@@ -30,15 +30,15 @@ pub fn default_theme() -> Theme {
         tab_active: Style::default()
             .fg(Color::Cyan)
             .add_modifier(Modifier::BOLD),
-        tab_inactive: Style::default().fg(Color::DarkGray),
+        tab_inactive: Style::default().fg(Color::Gray),
         header: Style::default()
             .fg(Color::White)
             .add_modifier(Modifier::BOLD),
         status_bar: Style::default()
             .fg(Color::Gray)
-            .bg(Color::DarkGray),
+            .bg(Color::Gray),
         selected: Style::default().add_modifier(Modifier::REVERSED),
-        border: Style::default().fg(Color::DarkGray),
+        border: Style::default().fg(Color::Gray),
         highlight: Style::default().fg(Color::Yellow),
         error: Style::default().fg(Color::Red),
         success: Style::default().fg(Color::Green),

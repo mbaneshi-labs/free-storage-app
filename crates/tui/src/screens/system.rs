@@ -215,7 +215,7 @@ impl SystemScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" CPU "),
                 )
                 .gauge_style(Style::default().fg(Color::Cyan))
@@ -226,7 +226,7 @@ impl SystemScreen {
             // --- Per-core sparklines ---
             let sparkline_block = Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::DarkGray))
+                .border_style(Style::default().fg(Color::Gray))
                 .title(" Per-Core CPU ");
             let inner = sparkline_block.inner(chunks[1]);
             frame.render_widget(sparkline_block, chunks[1]);
@@ -311,7 +311,7 @@ impl SystemScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Memory "),
                 )
                 .gauge_style(Style::default().fg(Color::Green))
@@ -371,7 +371,7 @@ impl SystemScreen {
         let table = Table::new(rows, widths).header(header).block(
             Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::DarkGray))
+                .border_style(Style::default().fg(Color::Gray))
                 .title(sort_indicator),
         );
 

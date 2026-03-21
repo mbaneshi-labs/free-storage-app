@@ -139,7 +139,7 @@ impl Screen for GrepScreen {
                 Span::styled(" ", Style::default()),
                 Span::styled(
                     cursor_indicator,
-                    Style::default().fg(Color::DarkGray),
+                    Style::default().fg(Color::Gray),
                 ),
             ]
         } else {
@@ -164,7 +164,7 @@ impl Screen for GrepScreen {
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Results "),
                 );
             frame.render_widget(error_msg, chunks[1]);
@@ -180,11 +180,11 @@ impl Screen for GrepScreen {
                 "No matches found"
             };
             let empty_msg = Paragraph::new(status)
-                .style(Style::default().fg(Color::DarkGray))
+                .style(Style::default().fg(Color::Gray))
                 .block(
                     Block::default()
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::DarkGray))
+                        .border_style(Style::default().fg(Color::Gray))
                         .title(" Results "),
                 );
             frame.render_widget(empty_msg, chunks[1]);
@@ -205,12 +205,12 @@ impl Screen for GrepScreen {
                             .fg(Color::Magenta)
                             .add_modifier(Modifier::BOLD),
                     ),
-                    Span::styled(":", Style::default().fg(Color::DarkGray)),
+                    Span::styled(":", Style::default().fg(Color::Gray)),
                     Span::styled(
                         m.line_number.to_string(),
                         Style::default().fg(Color::Yellow),
                     ),
-                    Span::styled(":", Style::default().fg(Color::DarkGray)),
+                    Span::styled(":", Style::default().fg(Color::Gray)),
                     Span::styled(
                         m.line_content.clone(),
                         Style::default().fg(Color::White),
@@ -224,12 +224,12 @@ impl Screen for GrepScreen {
             .block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(title),
             )
             .highlight_style(
                 Style::default()
-                    .bg(Color::DarkGray)
+                    .fg(Color::Cyan)
                     .add_modifier(Modifier::BOLD),
             )
             .highlight_symbol(">> ");

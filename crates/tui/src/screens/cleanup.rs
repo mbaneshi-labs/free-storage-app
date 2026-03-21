@@ -155,7 +155,7 @@ impl Screen for CleanupScreen {
                 ]),
                 Line::from(Span::styled(
                     "j/k: navigate  d: mark/unmark  x: execute (not implemented)",
-                    Style::default().fg(Color::DarkGray),
+                    Style::default().fg(Color::Gray),
                 )),
             ]
         };
@@ -163,7 +163,7 @@ impl Screen for CleanupScreen {
         let summary = Paragraph::new(summary_lines).block(
             Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::DarkGray))
+                .border_style(Style::default().fg(Color::Gray))
                 .title(" Cleanup Summary "),
         );
         frame.render_widget(summary, chunks[0]);
@@ -186,7 +186,7 @@ impl Screen for CleanupScreen {
                         if self.marked.contains(&i) {
                             Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)
                         } else {
-                            Style::default().fg(Color::DarkGray)
+                            Style::default().fg(Color::Gray)
                         },
                     ),
                     Span::styled(
@@ -209,7 +209,7 @@ impl Screen for CleanupScreen {
             .block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::DarkGray))
+                    .border_style(Style::default().fg(Color::Gray))
                     .title(" Recommendations "),
             )
             .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
@@ -233,7 +233,7 @@ impl Screen for CleanupScreen {
         };
         let status = Paragraph::new(Span::styled(
             status_text,
-            Style::default().fg(Color::DarkGray),
+            Style::default().fg(Color::Gray),
         ));
         frame.render_widget(status, chunks[2]);
     }

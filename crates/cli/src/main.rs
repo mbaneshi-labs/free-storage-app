@@ -27,6 +27,12 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     /// Find files by name, type, size, date (fd replacement)
+    ///
+    /// Examples:
+    ///   fs find "*.rs"                   # glob match in current dir
+    ///   fs find "test" src/ -t f         # only files under src/
+    ///   fs find -e json --hidden         # find hidden JSON files
+    ///   fs find "lib" . -d 2             # limit depth to 2
     #[cfg(feature = "finder")]
     Find {
         /// Search pattern (glob or regex)
@@ -49,6 +55,12 @@ enum Commands {
     },
 
     /// Search file contents (ripgrep replacement)
+    ///
+    /// Examples:
+    ///   fs grep "TODO" src/             # search for TODO in src/
+    ///   fs grep "fn main" . -t rust     # only Rust files
+    ///   fs grep -i "error" logs/ -A 3   # case-insensitive, 3 lines after
+    ///   fs grep "panic" . -B 2 -A 2     # context before and after
     #[cfg(feature = "grep")]
     Grep {
         /// Search pattern (regex)
@@ -75,6 +87,12 @@ enum Commands {
     Fzf,
 
     /// List directory contents (eza replacement)
+    ///
+    /// Examples:
+    ///   fs ls                            # current directory
+    ///   fs ls -la /tmp                   # long format, show hidden
+    ///   fs ls --tree --level 2 src/      # tree view, depth 2
+    ///   fs ls --sort size --git          # sort by size, show git status
     #[cfg(feature = "listing")]
     Ls {
         /// Directory to list
@@ -101,6 +119,11 @@ enum Commands {
     },
 
     /// View file with syntax highlighting (bat replacement)
+    ///
+    /// Examples:
+    ///   fs cat src/main.rs               # full file with highlighting
+    ///   fs cat --line-range 10:30 lib.rs  # lines 10-30 only
+    ///   fs cat file1.rs file2.rs          # multiple files
     #[cfg(feature = "preview")]
     Cat {
         /// Files to display
@@ -111,6 +134,11 @@ enum Commands {
     },
 
     /// Analyze disk usage (dust replacement)
+    ///
+    /// Examples:
+    ///   fs usage                          # current dir, depth 3
+    ///   fs usage /home -d 1              # top-level dirs only
+    ///   fs usage target/ -d 5            # deep scan of target/
     #[cfg(feature = "usage")]
     Usage {
         /// Directory to analyze
@@ -404,7 +432,17 @@ fn main() -> Result<()> {
 
         #[cfg(feature = "fuzzy")]
         Commands::Fzf => {
-            eprintln!("fs fzf — coming soon! (fzf replacement using nucleo-matcher)");
+            use std::io::BufRead;
+            let stdin = std::io::stdin();
+            let items: Vec<String> = stdin.lock().lines().filter_map(|l| l.ok()).collect();
+            if items.is_empty() {
+                eprintln!("fs fzf: no input (pipe lines via stdin)");
+                std::process::exit(1);
+            }
+            match fs_fuzzy::pick(items)? {
+                Some(selected) => println!("{selected}"),
+                None => std::process::exit(130),
+            }
         }
 
         #[cfg(feature = "listing")]
@@ -775,7 +813,12 @@ fn main() -> Result<()> {
             let rt = tokio::runtime::Runtime::new()?;
             rt.block_on(async {
                 if open {
-                    let _ = open::that(format!("http://localhost:{port}"));
+                    let url = format!("http://localhost:{port}");
+                    // Delay opening browser to give server time to bind
+                    tokio::spawn(async move {
+                        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                        let _ = open::that(&url);
+                    });
                 }
                 fs_server::run(port).await
             })?;

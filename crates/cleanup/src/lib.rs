@@ -6,6 +6,7 @@ pub mod actions;
 pub mod dedup;
 pub mod recommendations;
 
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
 
@@ -54,7 +55,7 @@ pub struct DupeProgress {
 }
 
 /// A group of duplicate files sharing the same content.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct DuplicateGroup {
     /// Blake3 hash as hex string.
     pub hash: String,
@@ -67,7 +68,7 @@ pub struct DuplicateGroup {
 }
 
 /// A cleanup recommendation.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Recommendation {
     /// Path to the file or directory.
     pub path: PathBuf,
@@ -80,7 +81,7 @@ pub struct Recommendation {
 }
 
 /// The kind of cleanup recommendation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum RecommendationKind {
     /// File larger than 100MB.
     LargeFile,

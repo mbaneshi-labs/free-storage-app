@@ -27,7 +27,7 @@ impl Screen for HelpScreen {
     fn draw(&self, frame: &mut Frame, area: Rect) {
         let bold = Style::default().add_modifier(Modifier::BOLD);
         let cyan = Style::default().fg(Color::Cyan);
-        let _dim = Style::default().fg(Color::DarkGray);
+        let _dim = Style::default().fg(Color::Gray);
 
         let lines = vec![
             Line::from(Span::styled("Global Keybindings", bold)),
@@ -107,7 +107,7 @@ impl Screen for HelpScreen {
         let help = Paragraph::new(lines).block(
             Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(Color::DarkGray))
+                .border_style(Style::default().fg(Color::Gray))
                 .title(" Help — Keybindings "),
         );
         frame.render_widget(help, area);

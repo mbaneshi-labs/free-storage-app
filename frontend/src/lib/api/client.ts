@@ -10,7 +10,16 @@ export class ApiError extends Error {
 }
 
 export async function fetchApi<T>(path: string): Promise<T> {
-	const response = await fetch(path);
+	let response: Response;
+	try {
+		response = await fetch(path);
+	} catch {
+		throw new ApiError(
+			0,
+			'NetworkError',
+			"Cannot connect to fs server. Run 'fs serve' first."
+		);
+	}
 
 	if (!response.ok) {
 		const body = await response.text().catch(() => '');
@@ -137,6 +146,7 @@ export interface FindResult {
 	depth: number;
 	is_dir: boolean;
 	is_symlink: boolean;
+	size?: number;
 }
 
 // ---------------------------------------------------------------------------

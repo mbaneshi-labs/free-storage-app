@@ -20,9 +20,9 @@ pub fn draw(frame: &mut Frame, area: Rect, context: &str) {
         Span::styled(context, Style::default().fg(Color::Gray)),
         // Right-align the clock by padding — simple approach.
         Span::raw("  "),
-        Span::styled(now, Style::default().fg(Color::DarkGray)),
+        Span::styled(now, Style::default().fg(Color::White)),
     ]))
-    .style(Style::default().bg(Color::DarkGray));
+    .style(Style::default().bg(Color::Rgb(60, 60, 70)));
 
     frame.render_widget(bar, area);
 }

@@ -10,4 +10,5 @@ description = "Syntax-highlighted file preview (bat replacement)"
 fs-core = { path = "../core" }
 syntect.workspace = true
 thiserror.workspace = true
+serde.workspace = true
 tracing.workspace = true
