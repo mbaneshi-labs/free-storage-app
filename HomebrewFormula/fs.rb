@@ -2,7 +2,7 @@ class Fs < Formula
   desc "Unified file, directory, and system operations tool"
   homepage "https://github.com/mbaneshi-labs/free-storage-app"
   url "https://github.com/mbaneshi-labs/free-storage-app/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "PLACEHOLDER_RUN: curl -sL https://github.com/mbaneshi-labs/free-storage-app/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256"
+  sha256 "cdd1d75fa39d541626fa43a6d793bb3d8731539be398958b98d54f5ee976b892"
   license "MIT"
   version "0.1.0"
 
