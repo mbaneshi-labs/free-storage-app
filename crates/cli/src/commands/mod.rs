@@ -1,3 +1,4 @@
+pub mod config;
 pub mod util;
 
 #[cfg(feature = "preview")]
@@ -24,3 +25,5 @@ pub mod stats;
 pub mod top;
 #[cfg(feature = "usage")]
 pub mod usage;
+#[cfg(feature = "daemon")]
+pub mod daemon;

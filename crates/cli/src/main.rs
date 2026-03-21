@@ -190,9 +190,9 @@ enum Commands {
         /// Directory to analyze
         #[arg(default_value = ".")]
         path: String,
-        /// Max depth
-        #[arg(short = 'd', long, default_value = "3")]
-        depth: usize,
+        /// Max depth (defaults to config value, usually 3)
+        #[arg(short = 'd', long)]
+        depth: Option<usize>,
     },
 
     /// Interactive cleanup (ncdu replacement)
@@ -238,6 +238,12 @@ enum Commands {
         path: String,
     },
 
+    /// View or edit configuration
+    Config {
+        #[command(subcommand)]
+        action: ConfigAction,
+    },
+
     /// Generate shell completions
     Completions {
         /// Shell to generate completions for (bash, zsh, fish, elvish, powershell)
@@ -276,13 +282,43 @@ enum Commands {
     /// Start the web dashboard server
     #[cfg(feature = "serve")]
     Serve {
-        /// Port to listen on
-        #[arg(long, default_value = "3141")]
-        port: u16,
+        /// Port to listen on (defaults to config value, usually 3141)
+        #[arg(long)]
+        port: Option<u16>,
         /// Open browser
         #[arg(long)]
         open: bool,
     },
+
+    /// Background filesystem watcher daemon
+    #[cfg(feature = "daemon")]
+    Daemon {
+        #[command(subcommand)]
+        action: DaemonAction,
+    },
+}
+
+#[cfg(feature = "daemon")]
+#[derive(Subcommand)]
+enum DaemonAction {
+    /// Start the background watcher daemon
+    Start,
+    /// Stop a running daemon
+    Stop,
+    /// Show daemon status
+    Status,
+}
+
+#[derive(Subcommand)]
+enum ConfigAction {
+    /// Print current configuration as TOML
+    Show,
+    /// Print the config file path
+    Path,
+    /// Create a default config file (if none exists)
+    Init,
+    /// Open the config file in $EDITOR
+    Edit,
 }
 
 fn default_home() -> String {
@@ -316,7 +352,17 @@ fn main() -> Result<()> {
         .with_env_filter(env_filter)
         .init();
 
+    let config = fs_core::config::load();
+
     match cli.command {
+        Commands::Config { action } => {
+            match action {
+                ConfigAction::Show => commands::config::show()?,
+                ConfigAction::Path => commands::config::path()?,
+                ConfigAction::Init => commands::config::init()?,
+                ConfigAction::Edit => commands::config::edit()?,
+            }
+        }
         Commands::Completions { shell } => {
             let mut cmd = Cli::command();
             clap_complete::generate(shell, &mut cmd, "fs", &mut std::io::stdout());
@@ -359,6 +405,7 @@ fn main() -> Result<()> {
         }
         #[cfg(feature = "usage")]
         Commands::Usage { path, depth } => {
+            let depth = depth.unwrap_or(config.usage.default_depth);
             commands::usage::run(path, depth)?;
         }
         #[cfg(feature = "cleanup")]
@@ -391,6 +438,7 @@ fn main() -> Result<()> {
         }
         #[cfg(feature = "serve")]
         Commands::Serve { port, open } => {
+            let port = port.unwrap_or(config.server.port);
             let rt = tokio::runtime::Runtime::new()?;
             rt.block_on(async {
                 if open {
@@ -402,6 +450,14 @@ fn main() -> Result<()> {
                 }
                 fs_server::run(port).await
             })?;
+        }
+        #[cfg(feature = "daemon")]
+        Commands::Daemon { action } => {
+            match action {
+                DaemonAction::Start => commands::daemon::start()?,
+                DaemonAction::Stop => commands::daemon::stop()?,
+                DaemonAction::Status => commands::daemon::status()?,
+            }
         }
     }
 

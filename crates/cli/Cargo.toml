@@ -22,6 +22,7 @@ serde_json.workspace = true
 indicatif.workspace = true
 bytesize.workspace = true
 dirs.workspace = true
+toml.workspace = true
 open = "5"
 
 # Feature crates (optional)
@@ -45,7 +46,7 @@ assert_cmd = "2"
 predicates = "3"
 
 [features]
-default = ["finder", "fuzzy", "grep", "usage", "preview", "listing", "system", "procs", "disks", "codestats", "cleanup", "tui", "serve"]
+default = ["finder", "fuzzy", "grep", "usage", "preview", "listing", "system", "procs", "disks", "codestats", "cleanup", "daemon", "tui", "serve"]
 finder = ["dep:fs-finder"]
 fuzzy = ["dep:fs-fuzzy"]
 grep = ["dep:fs-grep"]

@@ -28,7 +28,16 @@ One tool to replace `fd`, `rg`, `fzf`, `eza`, `bat`, `dust`, `ncdu`, `duf`, `bto
 
 ---
 
-## Install from source
+## Install
+
+### Homebrew (macOS/Linux)
+
+```bash
+brew tap mbaneshi-labs/tap
+brew install fs
+```
+
+### From source
 
 ```bash
 # Prerequisites: Rust 1.85+, Node 20+ (web UI only)
