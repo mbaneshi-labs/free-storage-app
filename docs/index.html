@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fs — One tool for everything</title>
+  <meta name="description" content="A single Rust binary that replaces fd, rg, fzf, eza, bat, dust, ncdu, duf, btop, procs, and tokei.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span>fs</span></a>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="guide.html">Guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="https://github.com/mbaneshi-labs/free-storage-app">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <h1><span>fs</span> &mdash; One tool for everything</h1>
+  <p class="tagline">
+    A single Rust binary that replaces <strong>fd</strong>, <strong>rg</strong>, <strong>fzf</strong>,
+    <strong>eza</strong>, <strong>bat</strong>, <strong>dust</strong>, <strong>ncdu</strong>,
+    <strong>duf</strong>, <strong>btop</strong>, <strong>procs</strong>, and <strong>tokei</strong>.
+    Plus a full TUI and web dashboard.
+  </p>
+  <div class="cta-group">
+    <a href="guide.html" class="btn btn-primary">Get Started</a>
+    <a href="https://github.com/mbaneshi-labs/free-storage-app" class="btn btn-secondary">View on GitHub</a>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- Feature Grid -->
+  <section>
+    <h2>All 14 Commands</h2>
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <div class="icon">&#128269;</div>
+        <h4>fs find</h4>
+        <div class="replaces">Replaces fd</div>
+        <p>Find files by name, glob, type, extension, size, and date with parallel traversal.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128196;</div>
+        <h4>fs grep</h4>
+        <div class="replaces">Replaces ripgrep</div>
+        <p>Search file contents with regex, context lines, and file-type filtering.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#9889;</div>
+        <h4>fs fzf</h4>
+        <div class="replaces">Replaces fzf</div>
+        <p>Interactive fuzzy file finder powered by the nucleo matching engine.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128194;</div>
+        <h4>fs ls</h4>
+        <div class="replaces">Replaces eza / ls</div>
+        <p>Pretty directory listing with long format, tree view, and git status integration.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128220;</div>
+        <h4>fs cat</h4>
+        <div class="replaces">Replaces bat / cat</div>
+        <p>View files with syntax highlighting, line numbers, and line range selection.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128202;</div>
+        <h4>fs usage</h4>
+        <div class="replaces">Replaces dust</div>
+        <p>Disk usage tree with configurable depth and visual size bars.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128465;</div>
+        <h4>fs clean</h4>
+        <div class="replaces">Replaces ncdu</div>
+        <p>Smart cleanup recommendations for large, old, and cached files.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128203;</div>
+        <h4>fs dupes</h4>
+        <div class="replaces">Built-in</div>
+        <p>Find duplicate files using a 3-phase approach: size, xxh3, then blake3.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128191;</div>
+        <h4>fs disks</h4>
+        <div class="replaces">Replaces duf</div>
+        <p>Show mounted disks, filesystem types, and usage statistics.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128200;</div>
+        <h4>fs top</h4>
+        <div class="replaces">Replaces btop</div>
+        <p>System monitor showing CPU, memory, network, and top processes.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#9881;</div>
+        <h4>fs ps</h4>
+        <div class="replaces">Replaces procs</div>
+        <p>Process list with sorting by CPU or memory and process tree view.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#128290;</div>
+        <h4>fs stats</h4>
+        <div class="replaces">Replaces tokei</div>
+        <p>Code statistics by language: files, lines, blanks, and comments.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#127912;</div>
+        <h4>fs tui</h4>
+        <div class="replaces">Built-in</div>
+        <p>Unified terminal UI combining all tools in one tabbed interface with mouse support.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">&#127760;</div>
+        <h4>fs serve</h4>
+        <div class="replaces">Built-in</div>
+        <p>Web dashboard with interactive charts, treemap, and real-time updates via SSE.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Quick Install -->
+  <section>
+    <div class="install-section">
+      <h2>Quick Install</h2>
+      <p>Build from source with Rust 1.85+ (Node 20+ optional, for web UI only).</p>
+      <pre><code>git clone https://github.com/mbaneshi-labs/free-storage-app.git
+cd free-storage-app
+cargo build --release
+cp target/release/fs ~/.local/bin/</code></pre>
+      <p>Or build with only the features you need:</p>
+      <pre><code>cargo build --release -p fs-tool --no-default-features --features finder,grep,listing</code></pre>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p><strong>fs</strong> is MIT-licensed and built with Rust.
+    <a href="https://github.com/mbaneshi-labs/free-storage-app">Source on GitHub</a>
+  </p>
+</footer>
+
+</body>
+</html>

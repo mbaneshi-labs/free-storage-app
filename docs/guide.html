@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usage Guide — fs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span>fs</span></a>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="guide.html" class="active">Guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="https://github.com/mbaneshi-labs/free-storage-app">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <h1>Usage Guide</h1>
+
+  <div class="guide-toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#install">Installation</a></li>
+      <li><a href="#find">fs find</a></li>
+      <li><a href="#grep">fs grep</a></li>
+      <li><a href="#fzf">fs fzf</a></li>
+      <li><a href="#ls">fs ls</a></li>
+      <li><a href="#cat">fs cat</a></li>
+      <li><a href="#usage">fs usage</a></li>
+      <li><a href="#clean">fs clean</a></li>
+      <li><a href="#dupes">fs dupes</a></li>
+      <li><a href="#disks">fs disks</a></li>
+      <li><a href="#top">fs top</a></li>
+      <li><a href="#ps">fs ps</a></li>
+      <li><a href="#stats">fs stats</a></li>
+      <li><a href="#index">fs index / search</a></li>
+      <li><a href="#flags">Global Flags</a></li>
+      <li><a href="#tui">TUI Guide</a></li>
+      <li><a href="#web">Web Dashboard</a></li>
+      <li><a href="#completions">Shell Completions</a></li>
+    </ul>
+  </div>
+
+  <!-- Installation -->
+  <section id="install">
+    <h2>Installation</h2>
+    <p>Prerequisites: <strong>Rust 1.85+</strong>. Node 20+ is only needed if you want to develop the web frontend.</p>
+    <pre><code>git clone https://github.com/mbaneshi-labs/free-storage-app.git
+cd free-storage-app
+cargo build --release
+
+# Copy the binary to your PATH
+cp target/release/fs ~/.local/bin/
+
+# Verify
+fs --help</code></pre>
+    <p>To build a minimal binary with only specific features:</p>
+    <pre><code>cargo build --release -p fs-tool --no-default-features --features finder,grep,listing</code></pre>
+  </section>
+
+  <!-- Commands -->
+  <section id="find" class="command-section">
+    <h2>fs find</h2>
+    <p>Find files by name, glob, type, extension, size, and date. Replaces <code>fd</code>.</p>
+    <pre><code># Find all Rust files under src/
+fs find "*.rs" src/
+
+# Find directories only, include hidden files
+fs find -t d --hidden .
+
+# Find files modified in the last 7 days
+fs find --changed-within 7d
+
+# Limit search depth
+fs find "*.log" /var --max-depth 3</code></pre>
+  </section>
+
+  <section id="grep" class="command-section">
+    <h2>fs grep</h2>
+    <p>Search file contents with regex. Powered by ripgrep internals. Replaces <code>rg</code>.</p>
+    <pre><code># Search for "TODO" in Python files, case-insensitive
+fs grep -i "TODO" . -t py
+
+# Grep with context lines (3 after, 1 before)
+fs grep "panic" src/ -A 3 -B 1
+
+# Search with regex
+fs grep "fn\s+\w+\(" src/ -t rs</code></pre>
+  </section>
+
+  <section id="fzf" class="command-section">
+    <h2>fs fzf</h2>
+    <p>Interactive fuzzy file finder. Same matching engine as the Helix editor. Replaces <code>fzf</code>.</p>
+    <pre><code># Launch interactive fuzzy finder
+fs fzf
+
+# Pipe results
+fs find "*.rs" | fs fzf | xargs fs cat</code></pre>
+  </section>
+
+  <section id="ls" class="command-section">
+    <h2>fs ls</h2>
+    <p>Pretty directory listing with long format, tree view, and git status. Replaces <code>eza</code>.</p>
+    <pre><code># Long format with git status
+fs ls -la --git
+
+# Tree view, 2 levels deep
+fs ls --tree --level 2
+
+# List a specific directory
+fs ls /etc</code></pre>
+  </section>
+
+  <section id="cat" class="command-section">
+    <h2>fs cat</h2>
+    <p>View files with syntax highlighting and line numbers. Replaces <code>bat</code>.</p>
+    <pre><code># View a file
+fs cat src/main.rs
+
+# View specific line range
+fs cat src/main.rs --line-range 10:30</code></pre>
+  </section>
+
+  <section id="usage" class="command-section">
+    <h2>fs usage</h2>
+    <p>Disk usage tree with visual size bars. Replaces <code>dust</code>.</p>
+    <pre><code># Current directory, default depth
+fs usage .
+
+# Specific path, depth 4
+fs usage /home -d 4</code></pre>
+  </section>
+
+  <section id="clean" class="command-section">
+    <h2>fs clean</h2>
+    <p>Smart cleanup recommendations: identifies large, old, and cached files. Replaces <code>ncdu</code>.</p>
+    <pre><code># Show cleanup candidates in home directory
+fs clean ~</code></pre>
+  </section>
+
+  <section id="dupes" class="command-section">
+    <h2>fs dupes</h2>
+    <p>Find duplicate files using a 3-phase approach (size grouping, xxh3 hash, blake3 verification).</p>
+    <pre><code># Find duplicates in Documents
+fs dupes ~/Documents
+
+# JSON output for scripting
+fs dupes ~/Documents --json</code></pre>
+  </section>
+
+  <section id="disks" class="command-section">
+    <h2>fs disks</h2>
+    <p>Show mounted disks, filesystem types, and usage. Replaces <code>duf</code>.</p>
+    <pre><code># Show all disks
+fs disks
+
+# JSON output
+fs disks --json</code></pre>
+  </section>
+
+  <section id="top" class="command-section">
+    <h2>fs top</h2>
+    <p>System monitor: CPU, memory, load, network, and top processes. Replaces <code>btop</code>.</p>
+    <pre><code># Launch system monitor
+fs top</code></pre>
+  </section>
+
+  <section id="ps" class="command-section">
+    <h2>fs ps</h2>
+    <p>Process list with sorting and tree view. Replaces <code>procs</code>.</p>
+    <pre><code># List processes sorted by memory, as a tree
+fs ps --sort mem --tree
+
+# JSON output, filter with jq
+fs ps --json | jq '.[] | select(.cpu_percent > 10)'</code></pre>
+  </section>
+
+  <section id="stats" class="command-section">
+    <h2>fs stats</h2>
+    <p>Code statistics by language: files, lines, blanks, and comments. Replaces <code>tokei</code>.</p>
+    <pre><code># Stats for current project
+fs stats .</code></pre>
+  </section>
+
+  <section id="index" class="command-section">
+    <h2>fs index / fs search</h2>
+    <p>Build a SQLite full-text search index, then query it instantly.</p>
+    <pre><code># Build index, excluding caches
+fs index ~ --exclude .cache,node_modules
+
+# Search the index
+fs search "*.pdf" --min-size 10MB --category document</code></pre>
+  </section>
+
+  <!-- Global Flags -->
+  <section id="flags">
+    <h2>Global Flags</h2>
+    <table>
+      <thead>
+        <tr><th>Flag</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>--json</code></td><td>Output as JSON (supported by most commands). Useful for piping into <code>jq</code> or scripts.</td></tr>
+        <tr><td><code>--verbose</code> / <code>-v</code></td><td>Enable INFO-level logging. Useful for debugging.</td></tr>
+        <tr><td><code>--no-color</code></td><td>Disable ANSI color output. Useful when piping to files or non-terminal sinks.</td></tr>
+      </tbody>
+    </table>
+    <p>All commands output one-path-per-line by default, making them pipe-friendly:</p>
+    <pre><code>fs find "*.rs" | fs fzf | xargs fs cat</code></pre>
+  </section>
+
+  <!-- TUI Guide -->
+  <section id="tui">
+    <h2>TUI Guide</h2>
+    <p>Launch the unified terminal UI with <code>fs tui</code>. It combines all tools into a single tabbed interface with mouse support.</p>
+
+    <h3>Tabs</h3>
+    <table>
+      <thead><tr><th>Key</th><th>Tab</th></tr></thead>
+      <tbody>
+        <tr><td><code>1</code></td><td>Dashboard &mdash; disk usage by category, largest files</td></tr>
+        <tr><td><code>2</code></td><td>File Browser &mdash; directory tree + file list</td></tr>
+        <tr><td><code>3</code></td><td>Search &mdash; full-text search with filters</td></tr>
+        <tr><td><code>4</code></td><td>Duplicates &mdash; duplicate groups, selection, cleanup</td></tr>
+        <tr><td><code>5</code></td><td>Help &mdash; keybindings reference</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Global Keybindings</h3>
+    <table>
+      <thead><tr><th>Key</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><code>q</code> / <code>Ctrl+c</code></td><td>Quit</td></tr>
+        <tr><td><code>Tab</code> / <code>Shift+Tab</code></td><td>Next / previous tab</td></tr>
+        <tr><td><code>/</code></td><td>Focus search input</td></tr>
+        <tr><td><code>s</code></td><td>Start scan</td></tr>
+        <tr><td><code>r</code></td><td>Refresh / re-scan</td></tr>
+        <tr><td><code>?</code></td><td>Help screen</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Navigation</h3>
+    <table>
+      <thead><tr><th>Key</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><code>j</code> / <code>Down</code></td><td>Move down</td></tr>
+        <tr><td><code>k</code> / <code>Up</code></td><td>Move up</td></tr>
+        <tr><td><code>h</code> / <code>Left</code></td><td>Collapse / go to parent</td></tr>
+        <tr><td><code>l</code> / <code>Right</code> / <code>Enter</code></td><td>Expand / open</td></tr>
+        <tr><td><code>g</code> / <code>G</code></td><td>Go to top / bottom</td></tr>
+        <tr><td><code>Ctrl+d</code> / <code>Ctrl+u</code></td><td>Half page down / up</td></tr>
+      </tbody>
+    </table>
+
+    <h3>File Operations</h3>
+    <table>
+      <thead><tr><th>Key</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><code>o</code></td><td>Open file in default app</td></tr>
+        <tr><td><code>y</code></td><td>Copy file path to clipboard</td></tr>
+        <tr><td><code>Space</code></td><td>Toggle selection</td></tr>
+        <tr><td><code>d</code></td><td>Mark for deletion</td></tr>
+        <tr><td><code>x</code></td><td>Execute pending deletions (with confirmation)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Web Dashboard -->
+  <section id="web">
+    <h2>Web Dashboard</h2>
+    <p>Start the web dashboard with <code>fs serve</code> (default port 3141). Add <code>--open</code> to launch the browser automatically.</p>
+    <pre><code>fs serve --open</code></pre>
+
+    <h3>Pages</h3>
+    <table>
+      <thead><tr><th>Route</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td>Dashboard &mdash; charts, stats, quick actions, recommendations</td></tr>
+        <tr><td><code>/browse</code></td><td>File Browser &mdash; directory tree, file list, interactive treemap</td></tr>
+        <tr><td><code>/search</code></td><td>Search &mdash; full-text search with category, size, and date filters</td></tr>
+        <tr><td><code>/duplicates</code></td><td>Duplicates &mdash; find and clean up duplicate files</td></tr>
+        <tr><td><code>/settings</code></td><td>Settings &mdash; scan roots, excludes, theme, server config</td></tr>
+      </tbody>
+    </table>
+    <p>The web UI is a SvelteKit SPA embedded directly in the Rust binary via <code>rust-embed</code>. No separate Node server needed at runtime.</p>
+  </section>
+
+  <!-- Shell Completions -->
+  <section id="completions">
+    <h2>Shell Completions</h2>
+    <pre><code># Bash
+fs completions bash > ~/.bash_completion.d/fs
+
+# Zsh
+fs completions zsh > ~/.zfunc/_fs
+
+# Fish
+fs completions fish > ~/.config/fish/completions/fs.fish</code></pre>
+  </section>
+
+</div>
+
+<footer>
+  <p><strong>fs</strong> is MIT-licensed and built with Rust.
+    <a href="https://github.com/mbaneshi-labs/free-storage-app">Source on GitHub</a>
+  </p>
+</footer>
+
+</body>
+</html>

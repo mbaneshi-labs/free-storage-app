@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Architecture — fs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span>fs</span></a>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="guide.html">Guide</a>
+      <a href="architecture.html" class="active">Architecture</a>
+      <a href="https://github.com/mbaneshi-labs/free-storage-app">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <h1>Architecture</h1>
+  <p><code>fs</code> is a Rust workspace with <strong>16 crates</strong> &mdash; a shared core library, 12 feature crates, and 3 presentation layers (CLI, TUI, web server).</p>
+
+  <!-- System Diagram -->
+  <section>
+    <h2>System Overview</h2>
+    <div class="diagram">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+&#9474;                         fs (binary)                              &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;     &#9474;
+&#9474;  &#9474;  CLI Commands (clap subcommands, feature-gated)         &#9474;     &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;     &#9474;
+&#9474;               &#9474;                          &#9474;                       &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;   &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;          &#9474;
+&#9474;  &#9474;    TUI (ratatui)    &#9474;   &#9474;   Server (axum)         &#9474;          &#9474;
+&#9474;  &#9474;  Dashboard          &#9474;   &#9474;   REST API              &#9474;          &#9474;
+&#9474;  &#9474;  Files + Preview    &#9474;   &#9474;   SSE Events            &#9474;          &#9474;
+&#9474;  &#9474;  Find + Fuzzy       &#9474;   &#9474;   Embedded SvelteKit    &#9474;          &#9474;
+&#9474;  &#9474;  Grep               &#9474;   &#9474;                         &#9474;          &#9474;
+&#9474;  &#9474;  Usage + Treemap    &#9474;   &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;          &#9474;
+&#9474;  &#9474;  System Monitor     &#9474;                &#9474;                       &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;                &#9474;                       &#9474;
+&#9474;               &#9474;                         &#9474;                       &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488; &#9474;
+&#9474;  &#9474;                    Feature Crates                          &#9474; &#9474;
+&#9474;  &#9474;                                                            &#9474; &#9474;
+&#9474;  &#9474;  finder   grep    fuzzy   usage    preview   listing       &#9474; &#9474;
+&#9474;  &#9474;  (ignore) (grep-*) (nucleo) (jwalk) (syntect) (git2)      &#9474; &#9474;
+&#9474;  &#9474;                                                            &#9474; &#9474;
+&#9474;  &#9474;  system   procs   disks   codestats   cleanup   daemon    &#9474; &#9474;
+&#9474;  &#9474;  (sysinfo)                (tokei)     (blake3)  (notify)  &#9474; &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496; &#9474;
+&#9474;                               &#9474;                                 &#9474;
+&#9474;  &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488; &#9474;
+&#9474;  &#9474;                        Core                                &#9474; &#9474;
+&#9474;  &#9474;  models  config  db  output  ignore  theme  error          &#9474; &#9474;
+&#9474;  &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496; &#9474;
+&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</div>
+  </section>
+
+  <!-- Dependency Graph -->
+  <section>
+    <h2>Dependency Graph</h2>
+    <div class="diagram">                                 cli (binary: fs)
+                                / | \
+                              /   |   \
+                            tui server  daemon
+                           / |     |      |
+    finder grep fuzzy usage preview listing system procs disks codestats cleanup
+      \     |    |     |      |       |       |      |     |      |         |
+       \    |    |     |      |       |       |      |     |      |         |
+        &#9492;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+                                       |
+                                      core</div>
+    <h3>Rules</h3>
+    <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-bottom: 1.5rem;">
+      <li>Feature crates depend on <code>core</code> only (never on each other)</li>
+      <li><code>tui</code>, <code>server</code>, <code>cli</code> are integration layers that compose feature crates</li>
+      <li><code>core</code> has zero dependency on any feature crate</li>
+    </ul>
+  </section>
+
+  <!-- Crate Details -->
+  <section>
+    <h2>Crate Structure</h2>
+    <div class="card-list">
+
+      <div class="card">
+        <h4>core</h4>
+        <div class="deps">rusqlite, r2d2, serde, toml, dirs</div>
+        <p>Shared library: models, config, database, output formatting, theme, errors.</p>
+      </div>
+
+      <div class="card">
+        <h4>finder</h4>
+        <div class="deps">ignore, regex, globset</div>
+        <p>Parallel file finding with .gitignore support. Powers <code>fs find</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>grep</h4>
+        <div class="deps">grep-regex, grep-searcher, grep-matcher</div>
+        <p>Content search using ripgrep internals. Powers <code>fs grep</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>fuzzy</h4>
+        <div class="deps">nucleo-matcher</div>
+        <p>Fuzzy matching engine (same as Helix editor). Powers <code>fs fzf</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>listing</h4>
+        <div class="deps">git2, lscolors, uzers</div>
+        <p>Pretty file listing with git status and permissions. Powers <code>fs ls</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>preview</h4>
+        <div class="deps">syntect</div>
+        <p>Syntax-highlighted file preview with TextMate grammars. Powers <code>fs cat</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>usage</h4>
+        <div class="deps">jwalk, rayon</div>
+        <p>Disk usage analysis with parallel traversal. Powers <code>fs usage</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>cleanup</h4>
+        <div class="deps">blake3, xxhash-rust</div>
+        <p>Dedup and cleanup recommendations with 3-phase hashing. Powers <code>fs clean</code> and <code>fs dupes</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>disks</h4>
+        <div class="deps">sysinfo</div>
+        <p>Disk and mount information. Powers <code>fs disks</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>system</h4>
+        <div class="deps">sysinfo</div>
+        <p>System monitoring: CPU, memory, network, GPU. Powers <code>fs top</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>procs</h4>
+        <div class="deps">sysinfo</div>
+        <p>Process viewer with sorting and tree display. Powers <code>fs ps</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>codestats</h4>
+        <div class="deps">tokei-style analysis</div>
+        <p>Code statistics by language. Powers <code>fs stats</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>daemon</h4>
+        <div class="deps">notify, tokio</div>
+        <p>Background filesystem watcher and indexer with Unix socket IPC.</p>
+      </div>
+
+      <div class="card">
+        <h4>tui</h4>
+        <div class="deps">ratatui, crossterm</div>
+        <p>Unified terminal UI: Dashboard, Browser, Search, Duplicates, and Help tabs.</p>
+      </div>
+
+      <div class="card">
+        <h4>server</h4>
+        <div class="deps">axum, tower-http, rust-embed</div>
+        <p>REST API + SSE events + embedded SvelteKit SPA. Powers <code>fs serve</code>.</p>
+      </div>
+
+      <div class="card">
+        <h4>cli</h4>
+        <div class="deps">clap, indicatif</div>
+        <p>The <code>fs</code> binary itself. Feature-gated subcommands, progress bars, JSON output.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Data Flow -->
+  <section>
+    <h2>Data Flow</h2>
+    <div class="diagram">                    +--------+
+                    |  CLI   |  clap argument parsing
+                    +---+----+
+                        |
+         +--------------+--------------+
+         |              |              |
+    +----+----+   +-----+----+   +----+----+
+    | Feature |   |   TUI    |   |  Server |
+    | crates  |   | ratatui  |   |  axum   |
+    +----+----+   +-----+----+   +----+----+
+         |              |              |
+         +--------------+--------------+
+                        |
+                   +----+----+
+                   |  Core   |  config, db, indexer, search
+                   +---------+
+                        |
+                   [ SQLite DB ]</div>
+  </section>
+
+  <!-- Tech Stack -->
+  <section>
+    <h2>Tech Stack</h2>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Language</td><td>Rust 2024 edition</td><td>Performance, safety</td></tr>
+        <tr><td>CLI framework</td><td>clap 4</td><td>Argument parsing, completions</td></tr>
+        <tr><td>Database</td><td>rusqlite + r2d2</td><td>Persistent index, FTS5</td></tr>
+        <tr><td>File walking</td><td>jwalk, ignore</td><td>Parallel traversal, .gitignore</td></tr>
+        <tr><td>Content search</td><td>grep-searcher, grep-regex</td><td>Ripgrep internals</td></tr>
+        <tr><td>Fuzzy matching</td><td>nucleo-matcher</td><td>Same engine as Helix editor</td></tr>
+        <tr><td>Syntax highlighting</td><td>syntect</td><td>TextMate grammar support</td></tr>
+        <tr><td>Hashing</td><td>blake3, xxh3</td><td>Fast dedup (3-phase)</td></tr>
+        <tr><td>System info</td><td>sysinfo</td><td>CPU, memory, disk, process</td></tr>
+        <tr><td>Git integration</td><td>git2 (libgit2)</td><td>File status in listings</td></tr>
+        <tr><td>Filesystem events</td><td>notify</td><td>Real-time index updates</td></tr>
+        <tr><td>Terminal UI</td><td>ratatui + crossterm</td><td>Full TUI with mouse support</td></tr>
+        <tr><td>Web server</td><td>axum + tower-http</td><td>REST API, SSE, static files</td></tr>
+        <tr><td>Web frontend</td><td>SvelteKit</td><td>Interactive dashboard</td></tr>
+        <tr><td>Progress bars</td><td>indicatif</td><td>CLI progress feedback</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Key Design Decisions -->
+  <section>
+    <h2>Key Design Decisions</h2>
+
+    <h3>Sync core, async presentation</h3>
+    <p>Feature crates are synchronous iterator-based APIs. Parallelism comes from rayon and the <code>ignore</code> crate's parallel walker. Server and daemon are async (tokio) and wrap sync calls in <code>spawn_blocking</code>.</p>
+
+    <h3>Feature-gated binary</h3>
+    <p>Every feature crate is an optional dependency of <code>cli</code>. Users can build minimal binaries:</p>
+    <pre><code>cargo install fs --no-default-features --features find,grep</code></pre>
+
+    <h3>Pipe-friendly</h3>
+    <p>Every subcommand outputs one-path-per-line by default. <code>--json</code> flag on every command. Stdin piping works:</p>
+    <pre><code>fs find "*.rs" | fs fzf | xargs fs cat</code></pre>
+
+    <h3>Daemon is optional</h3>
+    <p>Every command works without the daemon. The daemon provides instant search via index, real-time change notifications, and background dedup. Without it, commands do live filesystem traversal.</p>
+
+    <h3>Progress reporting</h3>
+    <p>Every long-running operation uses <code>Progress&lt;T&gt;</code> channels. CLI wires to indicatif, TUI to the event loop, and the server to SSE.</p>
+  </section>
+
+  <!-- Contributing -->
+  <section>
+    <h2>How to Contribute</h2>
+
+    <h3>Prerequisites</h3>
+    <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-bottom: 1rem;">
+      <li>Rust 1.85+ (install via <a href="https://rustup.rs">rustup</a>)</li>
+      <li>Node 20+ and npm 11+ (for frontend only)</li>
+    </ul>
+
+    <h3>Getting Started</h3>
+    <pre><code>git clone https://github.com/mbaneshi-labs/free-storage-app.git
+cd free-storage-app
+cargo build
+cargo test
+
+# For the web frontend
+cd frontend && npm install && npm run dev</code></pre>
+
+    <h3>Development Workflow</h3>
+    <ol style="color: var(--text-secondary); padding-left: 1.5rem; margin-bottom: 1rem; line-height: 2;">
+      <li>Create a feature branch from <code>main</code></li>
+      <li>Make changes, add tests</li>
+      <li>Run checks: <code>cargo clippy -- -D warnings</code>, <code>cargo fmt --check</code>, <code>cargo test</code></li>
+      <li>Commit with conventional commits: <code>feat:</code>, <code>fix:</code>, <code>docs:</code>, <code>refactor:</code>, <code>test:</code></li>
+      <li>Open a PR and describe your changes</li>
+    </ol>
+
+    <h3>Testing</h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Approach</th></tr></thead>
+      <tbody>
+        <tr><td>Core</td><td>Unit tests in each module, integration tests with temp DB</td></tr>
+        <tr><td>TUI</td><td>Snapshot tests using ratatui's <code>TestBackend</code></td></tr>
+        <tr><td>Server</td><td>Integration tests with axum's <code>TestClient</code></td></tr>
+        <tr><td>Frontend</td><td>Component tests with vitest + @testing-library/svelte</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer>
+  <p><strong>fs</strong> is MIT-licensed and built with Rust.
+    <a href="https://github.com/mbaneshi-labs/free-storage-app">Source on GitHub</a>
+  </p>
+</footer>
+
+</body>
+</html>
