@@ -20,10 +20,11 @@ pub mod state;
 #[prefix = ""]
 struct FrontendAssets;
 
-/// Start the web server on the given port.
-pub async fn run(port: u16) -> Result<()> {
-    let app = axum::Router::new()
-        // API routes
+/// Build the API router (without static file fallback).
+///
+/// This is useful for integration tests that only need the API routes.
+pub fn api_router() -> axum::Router {
+    axum::Router::new()
         .route("/api/health", axum::routing::get(routes::health))
         .route("/api/disks", axum::routing::get(routes::disks))
         .route("/api/system", axum::routing::get(routes::system))
@@ -37,6 +38,11 @@ pub async fn run(port: u16) -> Result<()> {
         .route("/api/ls", axum::routing::get(routes::ls))
         .route("/api/cat", axum::routing::get(routes::cat))
         .layer(CorsLayer::permissive())
+}
+
+/// Start the web server on the given port.
+pub async fn run(port: u16) -> Result<()> {
+    let app = api_router()
         // Static frontend (SPA fallback)
         .fallback(static_handler);
 
@@ -60,7 +66,9 @@ async fn static_handler(uri: axum::http::Uri) -> impl IntoResponse {
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, mime.as_ref())
             .body(Body::from(file.data.to_vec()))
-            .unwrap();
+            .unwrap_or_else(|_| {
+                Response::new(Body::from("Internal server error"))
+            });
     }
 
     // SPA fallback: serve index.html for non-file routes
@@ -69,7 +77,9 @@ async fn static_handler(uri: axum::http::Uri) -> impl IntoResponse {
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, "text/html")
             .body(Body::from(index.data.to_vec()))
-            .unwrap();
+            .unwrap_or_else(|_| {
+                Response::new(Body::from("Internal server error"))
+            });
     }
 
     // No frontend build available
@@ -77,5 +87,7 @@ async fn static_handler(uri: axum::http::Uri) -> impl IntoResponse {
         .status(StatusCode::NOT_FOUND)
         .header(header::CONTENT_TYPE, "text/plain")
         .body(Body::from("Not found. Run 'cd frontend && npm run build' to build the web UI."))
-        .unwrap()
+        .unwrap_or_else(|_| {
+            Response::new(Body::from("Not found"))
+        })
 }

@@ -22,6 +22,7 @@ pub fn default_db_path() -> PathBuf {
 }
 
 /// Open or create the database at the given path.
+#[must_use = "database connection should be used or explicitly closed"]
 pub fn open(path: &Path) -> Result<Connection, DbError> {
     // Ensure parent directory exists
     if let Some(parent) = path.parent() {

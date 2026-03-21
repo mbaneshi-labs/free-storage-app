@@ -35,18 +35,7 @@ pub fn file_header(path: &Path) -> String {
     )
 }
 
-/// Format bytes into a human-readable size.
-fn format_size(bytes: u64) -> String {
-    if bytes < 1_024 {
-        format!("{bytes} B")
-    } else if bytes < 1_048_576 {
-        format!("{:.1} KB", bytes as f64 / 1_024.0)
-    } else if bytes < 1_073_741_824 {
-        format!("{:.1} MB", bytes as f64 / 1_048_576.0)
-    } else {
-        format!("{:.1} GB", bytes as f64 / 1_073_741_824.0)
-    }
-}
+use fs_core::format::human_bytes as format_size;
 
 /// Format a unix timestamp into a human-readable date.
 fn format_timestamp(ts: i64) -> String {

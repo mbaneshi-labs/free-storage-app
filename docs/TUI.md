@@ -5,110 +5,186 @@
 Message-passing (Elm-like) pattern:
 
 ```
-Terminal Events ──→ Event Enum ──→ update(state, event) ──→ draw(state, frame)
-                       ↑                                          │
-                       │                                          ↓
-                  Background ←── Action dispatch ←───────── Terminal Output
-                  (scan, dedup)
+Terminal Events --> Event Enum --> update(state, event) --> draw(state, frame)
+                       ^                                          |
+                       |                                          v
+                  Background <-- Action dispatch <---------- Terminal Output
 ```
 
-- **`Event`**: `Key(KeyEvent)`, `Mouse(MouseEvent)`, `Tick`, `ScanProgress(Progress)`, `SearchResults(Vec<SearchResult>)`, `Resize(u16, u16)`
-- **`App`**: current screen, per-screen state, core handle
+- **`Event`**: `Key(KeyEvent)`, `Mouse(MouseEvent)`, `Tick`, `Resize(u16, u16)`
+- **`App`**: current screen, per-screen state, feature crate handles
 - **`update(&mut self, event) -> Option<Action>`**: pure state mutation
 - **`draw(&self, frame: &mut Frame)`**: render from state, no side effects
-- **`Action`**: `Quit`, `StartScan`, `Search(String)`, `OpenFile(PathBuf)`, `DeleteFile(PathBuf)`, `SwitchTab(Tab)`
+- **`Action`**: `Quit`, `SwitchTab(Tab)`, `Refresh`
 
-## Screens
+## Screens (8 implemented)
 
-### Dashboard (default)
+### 1. Dashboard (Tab 1, default)
 
-```
-┌──────────────────────────────────────────────────────┐
-│ FreeStorage            [S]can  [/]Search    12.4 TB  │
-├──────┬───────────────────────────────────────────────┤
-│      │  Disk Usage by Category                       │
-│ Tabs │  ████████████ Documents    45.2 GB  (34%)     │
-│      │  █████████    Images       32.1 GB  (24%)     │
-│ [1]D │  ████████     Video        28.4 GB  (21%)     │
-│ [2]B │  █████        Code         15.7 GB  (12%)     │
-│ [3]S │  ███          Archives      8.3 GB   (6%)     │
-│ [4]U │  ██           Cache         3.1 GB   (2%)     │
-│ [5]? │  █            Other         1.2 GB   (1%)     │
-│      │───────────────────────────────────────────────│
-│      │  Top 10 Largest Files               Size      │
-│      │  1. ~/Videos/movie.mkv             4.2 GB     │
-│      │  2. ~/backup.tar.gz               2.1 GB     │
-│      │  3. ~/Photos/album.zip            1.8 GB     │
-│      │  ...                                          │
-├──────┴───────────────────────────────────────────────┤
-│ 234,567 files │ 131 GB │ Last scan: 2m ago │ ●watch  │
-└──────────────────────────────────────────────────────┘
-```
-
-### File Browser
+Live system overview with auto-refresh.
 
 ```
-┌──────────────────────────────────────────────────────┐
-│ FreeStorage > Browse   ~/Documents          12.4 TB  │
-├──────┬─────────────────┬─────────────────────────────┤
-│      │ Directory Tree  │ Files (sorted by size ▼)    │
-│ Tabs │ ▼ ~/            │ Name          Size   Modified│
-│      │   ▼ Documents/  │ report.pdf   12 MB  Mar 15  │
-│      │     ▶ Work/     │ thesis.docx   8 MB  Mar 10  │
-│      │     ▶ Personal/ │ notes.txt    24 KB  Mar 18  │
-│      │   ▶ Downloads/  │ ...                         │
-│      │   ▶ Pictures/   │                             │
-│      │   ▶ Videos/     │                             │
-│      │   ▶ .config/    │                             │
-│      │                 │                             │
-├──────┴─────────────────┴─────────────────────────────┤
-│ report.pdf │ 12.4 MB │ Modified: 2024-03-15 │ PDF    │
-└──────────────────────────────────────────────────────┘
++--------------------------------------------------------------+
+| fs | [1]Dashboard [2]Files [3]Find [4]Grep [5]Usage [6]Sys   |
++--------------------------------------------------------------+
+|                                                              |
+|  CPU: [========          ] 42%    Mem: [=============  ] 75% |
+|                                                              |
+|  Disks:                                                      |
+|  /         [=================== ] 91%  82 GB free / 926 GB   |
+|  /Volumes  [=====               ] 25%  750 GB free / 1 TB    |
+|                                                              |
++--------------------------------------------------------------+
+| q:quit  1-7:tabs  ?:help  r:refresh                          |
++--------------------------------------------------------------+
 ```
 
-### Search
+### 2. Files (Tab 2)
+
+Directory browser with syntax-highlighted file preview.
 
 ```
-┌──────────────────────────────────────────────────────┐
-│ FreeStorage > Search                        12.4 TB  │
-├──────┬───────────────────────────────────────────────┤
-│      │ Search: *.pdf______________________________   │
-│ Tabs │ Filters: [>10MB] [Documents] [Last 30 days]   │
-│      │───────────────────────────────────────────────│
-│      │ Results (42 matches)                          │
-│      │ Path                        Size    Modified  │
-│      │ ~/Documents/report.pdf     12 MB   Mar 15    │
-│      │ ~/Work/proposal.pdf         8 MB   Mar 10    │
-│      │ ~/Downloads/manual.pdf      5 MB   Feb 28    │
-│      │ ...                                           │
-├──────┴───────────────────────────────────────────────┤
-│ 42 results │ Total: 156 MB │ ↑↓ navigate │ Enter open│
-└──────────────────────────────────────────────────────┘
++--------------------------------------------------------------+
+| fs > Files   ~/free-storage-app                              |
++-------------------------------+------------------------------+
+| Directory Listing             | Preview                      |
+|   ..                          | fn main() {                  |
+| > src/                        |     println!("Hello");       |
+|   Cargo.toml          2.1 KB | }                            |
+|   README.md            4.5 KB |                              |
+|   Makefile             1.2 KB |                              |
++-------------------------------+------------------------------+
+| j/k:navigate  Enter:open  Backspace:parent  p:preview        |
++--------------------------------------------------------------+
 ```
 
-### Duplicates
+### 3. Find (Tab 3)
+
+Interactive file finder with live results.
 
 ```
-┌──────────────────────────────────────────────────────┐
-│ FreeStorage > Duplicates    Wasted: 2.1 GB  12.4 TB  │
-├──────┬───────────────────────────────────────────────┤
-│      │ Duplicate Groups (42 groups, 2.1 GB wasted)   │
-│ Tabs │                                               │
-│      │ ▼ Group 1 — photo.jpg (4.2 MB × 3 copies)    │
-│      │   [ ] ~/Photos/2024/photo.jpg                 │
-│      │   [x] ~/Downloads/photo.jpg                   │
-│      │   [x] ~/Desktop/photo.jpg                     │
-│      │ ▶ Group 2 — backup.zip (1.8 GB × 2 copies)   │
-│      │ ▶ Group 3 — song.mp3 (12 MB × 4 copies)      │
-│      │ ...                                           │
-├──────┴───────────────────────────────────────────────┤
-│ Space: toggle │ d: delete selected │ x: execute      │
-└──────────────────────────────────────────────────────┘
++--------------------------------------------------------------+
+| fs > Find                                                    |
++--------------------------------------------------------------+
+| Pattern: *.rs                                                |
+|--------------------------------------------------------------|
+| Results (80 matches):                                        |
+|   crates/core/src/lib.rs                                     |
+|   crates/finder/src/lib.rs                                   |
+|   crates/grep/src/lib.rs                                     |
+|   crates/cli/src/main.rs                                     |
+|   ...                                                        |
++--------------------------------------------------------------+
+| Type pattern to search | Enter:open | Esc:clear              |
++--------------------------------------------------------------+
 ```
 
-### Help
+### 4. Grep (Tab 4)
 
-Displays all keybindings and a brief guide.
+Regex content search across files.
+
+```
++--------------------------------------------------------------+
+| fs > Grep                                                    |
++--------------------------------------------------------------+
+| Pattern: fn main                                             |
+|--------------------------------------------------------------|
+| Results:                                                     |
+|   crates/cli/src/main.rs:5:  fn main() -> Result<()> {      |
+|   crates/tui/src/app.rs:12:  fn main_loop(&mut self) {      |
+|   ...                                                        |
++--------------------------------------------------------------+
+| Type regex to search | Enter:jump to file | Esc:clear        |
++--------------------------------------------------------------+
+```
+
+### 5. Usage (Tab 5)
+
+Disk usage tree with drill-down navigation.
+
+```
++--------------------------------------------------------------+
+| fs > Usage   ~/free-storage-app                              |
++--------------------------------------------------------------+
+|  2.1 GB  target/                                             |
+|  1.2 MB  crates/                                             |
+|  856 KB    tui/                                              |
+|  412 KB    server/                                           |
+|  256 KB    cli/                                              |
+|  128 KB    core/                                             |
+|   64 KB  frontend/                                           |
+|   32 KB  docs/                                               |
++--------------------------------------------------------------+
+| Enter:drill-down  Backspace:parent  r:refresh                |
++--------------------------------------------------------------+
+```
+
+### 6. System (Tab 6)
+
+Live CPU/memory monitoring with process table.
+
+```
++--------------------------------------------------------------+
+| fs > System                                                  |
++--------------------------------------------------------------+
+| CPU [========          ] 42%   Mem [=============  ] 75%     |
+| CPU History: ___/\_/\__/---\___/\_                           |
+|--------------------------------------------------------------|
+| PID    Name              CPU%    Mem                         |
+| 1234   Chrome           12.3%   1.2 GB                      |
+| 5678   rust-analyzer     8.1%   456 MB                      |
+| 9012   node              3.2%   128 MB                      |
+| ...                                                          |
++--------------------------------------------------------------+
+| Auto-refreshing | r:manual refresh                           |
++--------------------------------------------------------------+
+```
+
+### 7. Cleanup (Tab 7)
+
+Cleanup recommendations viewer.
+
+```
++--------------------------------------------------------------+
+| fs > Cleanup                                                 |
++--------------------------------------------------------------+
+| Recommendations:                                             |
+|   Cache directories          5.2 GB                          |
+|   Large files (>100MB)       3.8 GB                          |
+|   Old downloads (>90 days)   1.2 GB                          |
+|   Duplicate files            850 MB                          |
+|--------------------------------------------------------------|
+| Total recoverable: 11.0 GB                                   |
++--------------------------------------------------------------+
+| Enter:details  r:refresh                                     |
++--------------------------------------------------------------+
+```
+
+### 8. Help (? key)
+
+Keybinding reference overlay.
+
+```
++--------------------------------------------------------------+
+| fs > Help                                                    |
++--------------------------------------------------------------+
+| Global:                                                      |
+|   q / Ctrl+c    Quit                                         |
+|   1-7           Switch to tab                                |
+|   Tab           Next tab                                     |
+|   Shift+Tab     Previous tab                                 |
+|   ?             Toggle help                                  |
+|   r             Refresh current view                         |
+|                                                              |
+| Navigation:                                                  |
+|   j / Down      Move down                                    |
+|   k / Up        Move up                                      |
+|   Enter         Open / expand                                |
+|   Backspace     Go to parent                                 |
+|   g             Go to top                                    |
+|   G             Go to bottom                                 |
++--------------------------------------------------------------+
+```
 
 ## Keybindings
 
@@ -117,65 +193,44 @@ Displays all keybindings and a brief guide.
 | Key | Action |
 |---|---|
 | `q` / `Ctrl+c` | Quit |
-| `1`–`5` | Switch tab (Dashboard/Browser/Search/Duplicates/Help) |
+| `1`-`7` | Switch tab (Dashboard/Files/Find/Grep/Usage/System/Cleanup) |
 | `Tab` | Next tab |
 | `Shift+Tab` | Previous tab |
-| `/` | Focus search input |
-| `s` | Start scan |
-| `r` | Refresh / re-scan |
-| `?` | Help screen |
+| `?` | Toggle help screen |
+| `r` | Refresh current view |
 
-### Navigation
+### Navigation (all list/table screens)
 
 | Key | Action |
 |---|---|
-| `j` / `↓` | Move down |
-| `k` / `↑` | Move up |
-| `h` / `←` | Collapse / go to parent |
-| `l` / `→` / `Enter` | Expand / open |
+| `j` / `Down` | Move down |
+| `k` / `Up` | Move up |
+| `Enter` | Open / expand / drill-down |
+| `Backspace` | Go to parent |
 | `g` | Go to top |
 | `G` | Go to bottom |
-| `Ctrl+d` | Half page down |
-| `Ctrl+u` | Half page up |
 
-### File Operations
+### Find / Grep screens
 
 | Key | Action |
 |---|---|
-| `o` | Open file in system default app |
-| `y` | Copy file path to clipboard |
-| `Space` | Toggle selection |
-| `d` | Mark for deletion |
-| `x` | Execute pending deletions (with confirmation) |
+| (typing) | Update search pattern |
+| `Enter` | Open selected result |
+| `Esc` | Clear search |
 
-## Widgets
+### Files screen
 
-| Widget | ratatui Component | Purpose |
-|---|---|---|
-| `HeaderBar` | Custom | App title, actions, total size |
-| `TabSidebar` | `Tabs` | Vertical tab navigation |
-| `CategoryBars` | `BarChart` | Horizontal bars for disk usage by category |
-| `FileTable` | `Table` | Sortable, scrollable file list |
-| `TreeView` | `tui-tree-widget` | Collapsible directory tree |
-| `SearchInput` | `tui-input` | Text input with cursor |
-| `ProgressBar` | `Gauge` / `LineGauge` | Scan/dedup progress |
-| `StatusBar` | Custom | Bottom status line |
-| `Dialog` | Custom | Modal confirmation dialogs |
-| `Treemap` | Custom (~300 lines) | Block-character treemap using squarified algorithm |
+| Key | Action |
+|---|---|
+| `Enter` | Open directory / preview file |
+| `Backspace` | Navigate to parent directory |
+| `p` | Toggle preview pane |
 
 ## Color Scheme
 
-Dark theme with category-specific colors:
-
-| Category | Color |
-|---|---|
-| Documents | Blue (`#60a5fa`) |
-| Images | Green (`#4ade80`) |
-| Video | Red (`#f87171`) |
-| Audio | Purple (`#c084fc`) |
-| Code | Yellow (`#facc15`) |
-| Archives | Orange (`#fb923c`) |
-| Cache | Gray (`#9ca3af`) |
-| Other | Dim white |
-
-Defined as a `Theme` struct for easy customization.
+Dark theme optimized for dark terminal backgrounds:
+- Tab bar: highlighted tab in cyan
+- Status bar: dim text
+- Gauges: green (low), yellow (medium), red (high)
+- File types: directories in blue, executables in green, symlinks in cyan
+- Search matches: highlighted in yellow

@@ -48,7 +48,7 @@ impl FilesScreen {
             all: false,
             tree: false,
             level: 1,
-            sort: "name".to_string(),
+            sort: fs_listing::SortField::Name,
             git: false,
         };
         match fs_listing::list(path, &opts) {

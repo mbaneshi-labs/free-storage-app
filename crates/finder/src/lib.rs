@@ -117,6 +117,7 @@ pub struct FindResult {
 ///     println!("{}", r.path.display());
 /// }
 /// ```
+#[must_use = "find results should not be discarded"]
 pub fn find(query: FindQuery) -> Result<Vec<FindResult>, FinderError> {
     // Compile pattern matcher once, up front
     let matcher = query

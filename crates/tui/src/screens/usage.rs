@@ -107,26 +107,7 @@ impl UsageScreen {
     }
 }
 
-/// Format a byte count into a human-readable string.
-fn format_size(bytes: u64) -> String {
-    const KB: f64 = 1_000.0;
-    const MB: f64 = 1_000_000.0;
-    const GB: f64 = 1_000_000_000.0;
-    const TB: f64 = 1_000_000_000_000.0;
-
-    let b = bytes as f64;
-    if b >= TB {
-        format!("{:.1} TB", b / TB)
-    } else if b >= GB {
-        format!("{:.1} GB", b / GB)
-    } else if b >= MB {
-        format!("{:.1} MB", b / MB)
-    } else if b >= KB {
-        format!("{:.0} KB", b / KB)
-    } else {
-        format!("{b} B")
-    }
-}
+use fs_core::format::human_bytes as format_size;
 
 /// Render a proportional bar using unicode block characters.
 fn render_bar(fraction: f64, max_width: usize) -> String {

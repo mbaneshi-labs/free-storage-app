@@ -49,6 +49,7 @@ impl Default for UsageOptions {
 ///
 /// Returns `UsageError::PathNotFound` if the path does not exist or
 /// is not a directory.
+#[must_use = "analysis results should not be discarded"]
 pub fn analyze(path: &Path, opts: UsageOptions) -> Result<DiskTree, UsageError> {
     if !path.exists() {
         return Err(UsageError::PathNotFound(

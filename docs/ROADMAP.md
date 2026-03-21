@@ -1,82 +1,85 @@
 # Roadmap
 
-## Phase 0: Foundation (Week 1)
+## Sprint 1: Core Feature Crates -- DONE
 
-- [x] Project documentation (README, ARCHITECTURE, all docs)
-- [ ] Set up Cargo workspace with all 4 crates
-- [ ] Define `core::models` — all shared types
-- [ ] Implement `core::db` — schema creation, migrations, PRAGMAs
-- [ ] Write basic integration tests with temp DB
-- [ ] Scaffold SvelteKit frontend with shadcn-svelte + Tailwind
+- [x] Set up Cargo workspace with 16 crates
+- [x] Define `core::models` -- all shared types
+- [x] Implement `core::db` -- schema creation, migrations, PRAGMAs
+- [x] Implement `core::scanner` -- jwalk parallel walk
+- [x] Implement `core::indexer` -- scan-to-DB pipeline
+- [x] Implement fs-finder (fd replacement)
+- [x] Implement fs-grep (ripgrep replacement)
+- [x] Implement fs-usage (dust replacement)
+- [x] Implement fs-preview (bat replacement)
+- [x] Implement fs-listing (eza replacement)
+- [x] Implement fs-system (btop replacement)
+- [x] Implement fs-procs (procs replacement)
+- [x] Implement fs-disks (duf replacement)
+- [x] Implement fs-codestats (tokei replacement)
+- [x] Implement fs-cleanup (dedup + recommendations)
+- [x] 45 tests passing
 
-## Phase 1: Scan and Index (Week 2)
+## Sprint 2: TUI + Server + CLI Polish -- DONE
 
-- [ ] Implement `core::scanner` — jwalk parallel walk
-- [ ] Implement `core::indexer` — scan-to-DB pipeline with batched inserts
-- [ ] Progress reporting via callback closures
-- [ ] File categorization (extension → category mapping)
-- [ ] CLI `scan` command with indicatif progress bar
-- [ ] Implement `core::searcher` — FTS5 search, glob search, filtered queries
-- [ ] CLI `search` and `stats` commands
-- [ ] Unit tests for scanner, indexer, searcher
+- [x] TUI core framework (message-passing architecture)
+- [x] TUI Dashboard screen (live CPU/mem/disk stats)
+- [x] TUI Help screen (keybinding reference)
+- [x] Axum server with 8 API routes
+- [x] CLI polish (--verbose, --no-color, completions)
+- [x] SvelteKit scaffold (adapter-static, Tailwind 4)
 
-## Phase 2: Duplicate Detection (Week 3)
+## Sprint 3: TUI Screens + Web Pages -- DONE
 
-- [ ] Phase 1: group files by size
-- [ ] Phase 2: xxh3 partial hash (first 16KB)
-- [ ] Phase 3: blake3 full hash for confirmed matches
-- [ ] Database schema for duplicate groups
-- [ ] CLI output for duplicates
-- [ ] Dedup tests with fixture files
+- [x] TUI Files screen (directory browser + syntax preview)
+- [x] TUI Find screen (interactive file finder)
+- [x] TUI Grep screen (regex content search)
+- [x] TUI Usage screen (disk usage tree, drill-down)
+- [x] TUI System screen (CPU sparklines, process table)
+- [x] TUI Cleanup screen (recommendations viewer)
+- [x] SvelteKit Dashboard page (CPU/mem bars, disk table)
+- [x] SvelteKit System page (process table)
+- [x] SvelteKit Usage page (tree view, drill-down)
+- [x] SvelteKit Files page (search + file list)
+- [x] 49 tests passing
 
-## Phase 3: TUI (Weeks 4–5)
+## Sprint 4: Polish + Ship -- DONE
 
-- [ ] Message-passing architecture (Event/App/update/draw)
-- [ ] Dashboard screen — bar charts, file tables, stats
-- [ ] File browser screen — tree view + file list
-- [ ] Search screen — live results with filters
-- [ ] Duplicates screen — group list, selection, deletion
-- [ ] Progress bar integration for scan/dedup
-- [ ] Keybinding system and help screen
-- [ ] Mouse support
-- [ ] Custom treemap widget (squarified algorithm)
+- [x] TUI color fixes for dark terminals
+- [x] fs-fuzzy crate (fzf replacement with nucleo-matcher)
+- [x] Web polish (auto-refresh, error handling)
+- [x] Server: 4 new endpoints (ls, cat, cleanup/recommend, cleanup/dupes)
+- [x] CLI final polish (fs fzf, fs search, fs completions)
+- [x] GitHub repository setup (public)
+- [x] Makefile + install.sh
+- [x] GitHub Release v0.1.0 with macOS ARM64 binary
+- [x] Documentation site on GitHub Pages (3 pages)
+- [x] 53 tests passing, 0 warnings
 
-## Phase 4: Web API + Frontend (Weeks 5–7)
+## Future -- Not Yet Started
 
-- [ ] Axum server with REST endpoints
-- [ ] SSE endpoint for real-time events
-- [ ] SvelteKit dashboard — LayerChart visualizations
-- [ ] File browser page — treemap + table
-- [ ] Search page — filters + results
-- [ ] Duplicates page — cleanup workflow
-- [ ] Embed static build via rust-embed
+### High Priority
+- [ ] Cross-compilation (Linux x86_64/ARM64, macOS x86_64, Windows) + CI with GitHub Actions
+- [ ] `fs daemon` implementation -- background filesystem watcher for real-time index updates
+- [ ] TUI screen polish -- CPU history sparklines fill over time, Files screen search/filter
+- [ ] More tests -- integration tests for CLI output, TUI rendering (TestBackend), API responses
 
-## Phase 5: Filesystem Watcher (Week 8)
+### Medium Priority
+- [ ] Performance benchmarks -- compare `fs find` vs `fd`, `fs grep` vs `rg`, `fs usage` vs `dust`
+- [ ] Configuration file -- `~/.config/fs/config.toml` for defaults, excludes, theme, port
+- [ ] Content search indexing -- extend SQLite index for trigram-based content search
+- [ ] Web dashboard charts -- LayerChart or D3 visualizations (treemap, pie, timeline)
+- [ ] File operations -- `fs mv`, `fs cp`, `fs rm` with preview and undo
+- [ ] Crate publishing -- publish feature crates individually on crates.io
 
-- [ ] `core::watcher` with notify-rs
-- [ ] Event debouncing and batching
-- [ ] Incremental index updates
-- [ ] SSE broadcast of changes
-- [ ] TUI and web auto-refresh on changes
+### Low Priority
+- [ ] Plugin system -- custom commands via dynamic loading or WASM
+- [ ] Remote scanning -- SSH/SFTP support
+- [ ] Cloud storage -- S3/GCS bucket scanning
+- [ ] Mobile companion -- app connecting to `fs serve`
+- [ ] AI integration -- natural language queries
 
-## Phase 6: Polish and Release (Weeks 9–10)
-
-- [ ] Cleanup recommendations engine
-- [ ] Configuration file support (TOML)
-- [ ] Shell completions (clap_complete)
-- [ ] Error messages and edge cases (symlinks, permissions, special files)
-- [ ] Performance profiling and optimization
-- [ ] README screenshots
-- [ ] Release binaries
-
-## Future Ideas
-
-- Cloud storage analysis (S3, GCS)
-- Network share scanning
-- File content preview in TUI
-- Hardlink/symlink dedup options
-- Export reports (CSV, JSON, HTML)
-- System tray background daemon
-- Custom ignore rules (.freestorageignore)
-- File activity heatmaps
-- Storage growth predictions
+### Community / Open Source
+- [ ] Issue templates -- bug report and feature request templates
+- [ ] CI/CD pipeline -- GitHub Actions for build, test, clippy, release
+- [ ] Package managers -- Homebrew formula, AUR package, Nix flake
+- [ ] Localization -- i18n support

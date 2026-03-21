@@ -1,6 +1,7 @@
 //! Process filtering and sorting criteria.
 
 use crate::process::ProcessInfo;
+use serde::{Deserialize, Serialize};
 
 /// Filter options for narrowing process results.
 #[derive(Debug, Clone, Default)]
@@ -16,7 +17,8 @@ pub struct ProcessFilter {
 }
 
 /// Sort field for process listing.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum SortField {
     /// Sort by CPU usage (descending).
     #[default]

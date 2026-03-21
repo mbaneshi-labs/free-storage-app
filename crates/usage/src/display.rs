@@ -4,30 +4,10 @@
 //! and percentages.
 
 use crate::tree::DiskTree;
+use fs_core::format::human_bytes as format_size;
 
 /// Maximum width for the size bar (in characters).
 const BAR_WIDTH: usize = 40;
-
-/// Format a byte count into a human-readable string (e.g., "2.1 MB").
-fn format_size(bytes: u64) -> String {
-    const KB: f64 = 1_000.0;
-    const MB: f64 = 1_000_000.0;
-    const GB: f64 = 1_000_000_000.0;
-    const TB: f64 = 1_000_000_000_000.0;
-
-    let b = bytes as f64;
-    if b >= TB {
-        format!("{:.1} TB", b / TB)
-    } else if b >= GB {
-        format!("{:.1} GB", b / GB)
-    } else if b >= MB {
-        format!("{:.1} MB", b / MB)
-    } else if b >= KB {
-        format!("{:.0} KB", b / KB)
-    } else {
-        format!("{b} B")
-    }
-}
 
 /// Render a proportional bar using unicode block characters.
 fn render_bar(fraction: f64) -> String {

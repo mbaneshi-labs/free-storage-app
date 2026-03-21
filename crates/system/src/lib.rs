@@ -134,24 +134,9 @@ pub fn snapshot() -> Result<SystemSnapshot, SystemError> {
 }
 
 /// Format bytes into a human-readable string.
-pub fn format_bytes(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = 1024 * KB;
-    const GB: u64 = 1024 * MB;
-    const TB: u64 = 1024 * GB;
-
-    if bytes >= TB {
-        format!("{:.1} TiB", bytes as f64 / TB as f64)
-    } else if bytes >= GB {
-        format!("{:.1} GiB", bytes as f64 / GB as f64)
-    } else if bytes >= MB {
-        format!("{:.1} MiB", bytes as f64 / MB as f64)
-    } else if bytes >= KB {
-        format!("{:.1} KiB", bytes as f64 / KB as f64)
-    } else {
-        format!("{} B", bytes)
-    }
-}
+///
+/// Re-exported from `fs_core::format::human_bytes` for backward compatibility.
+pub use fs_core::format::human_bytes as format_bytes;
 
 /// Render a simple bar chart for a percentage value.
 pub fn bar(percent: f64, width: usize) -> String {

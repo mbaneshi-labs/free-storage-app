@@ -5,6 +5,7 @@
 | Crate | Purpose | Justification |
 |---|---|---|
 | `jwalk` | Parallel directory walking | Fastest parallel walker; rayon-powered; 2-5x faster than walkdir; proven by dua-cli |
+| `ignore` | .gitignore-aware file walking | From ripgrep; handles .gitignore, .ignore, hidden files, symlinks, parallel walking |
 | `rusqlite` | SQLite bindings | Bundled SQLite, FTS5 support, sync API matches scan pipeline |
 | `r2d2_sqlite` | Connection pooling | Concurrent server access to SQLite |
 | `clap` 4 | CLI argument parsing | Derive macro, shell completions, subcommands |
@@ -27,18 +28,23 @@
 | `chrono` | Date/time | Timestamp handling, date range queries |
 | `toml` | Config parsing | For config.toml |
 | `dirs` | XDG directories | Platform-appropriate data/config paths |
+| `nucleo-matcher` | Fuzzy matching | High-performance fuzzy matching engine (from Helix editor); powers `fs fzf` |
+| `git2` | Git integration | libgit2 bindings; used by `fs-listing` for git status display on files |
+| `uzers` | Unix user/group info | Used by `fs-listing` for owner/group display in file listings |
+| `lscolors` | LS_COLORS parsing | Used by `fs-listing` for colorized output matching `ls` conventions |
+| `syntect` | Syntax highlighting | Used by `fs-preview` for `bat`-like syntax-highlighted file preview |
+| `grep-searcher` / `grep-regex` | Content search | From ripgrep crate family; powers `fs grep` |
+| `sysinfo` | System information | CPU, memory, disk, network, process info; powers `fs top`, `fs ps`, `fs disks` |
+| `tokei` | Code statistics | Used as a library by `fs-codestats` for language detection and line counting |
+| `rayon` | Data parallelism | Thread pool for parallel file processing in usage and cleanup |
 
 ## Frontend Stack
 
 | Package | Purpose | Justification |
 |---|---|---|
 | `svelte` 5 | UI framework | Runes reactivity, small bundle, great DX |
-| `@sveltejs/kit` | App framework | File-based routing, adapter-static for embedding |
-| `layerchart` | Charts/treemaps | Svelte-native, composable, treemap + pie + bar + area |
-| `shadcn-svelte` | UI components | Accessible, customizable, Tailwind-based |
-| `tailwindcss` 4 | Styling | Utility-first CSS, required by shadcn-svelte |
-| `lucide-svelte` | Icons | Clean icon set matching shadcn aesthetic |
-| `@tanstack/svelte-table` | Data tables | Virtualized, sortable, filterable file lists |
+| `@sveltejs/kit` 2 | App framework | File-based routing, adapter-static for embedding |
+| `tailwindcss` 4 | Styling | Utility-first CSS for rapid UI development |
 
 ## Key Technical Decisions
 
@@ -49,13 +55,10 @@ Persistent index survives restarts. FTS5 provides free full-text search. SQL han
 Hashing every byte is expensive. Phase 1 groups by exact size (free from metadata). Phase 2 hashes only first 16KB with xxh3 (fast, non-crypto is fine for grouping). Phase 3 runs blake3 on full content only for xxh3 collisions. This avoids reading most files entirely.
 
 ### Why a single binary with feature flags?
-Users install one thing. `cargo install freestorage` gives everything. `--no-default-features` for minimal headless installs on servers.
+Users install one thing. A single `fs` binary gives everything. `--no-default-features` for minimal headless installs on servers.
 
 ### Why embed the frontend build?
 `rust-embed` bakes the SvelteKit static build into the server binary. Single binary deployment, no separate static file server. `adapter-static` produces a fully pre-rendered SPA.
 
 ### Why sync core, async binaries?
 jwalk and rusqlite are synchronous APIs. Making core async would add complexity (Send bounds, runtime coupling) with no benefit. The server wraps sync calls in `spawn_blocking`. This keeps core simple, testable, and runtime-agnostic.
-
-### Why notify v8, not v9?
-v8 is stable and battle-tested. v9 is still RC. API differences are minor.

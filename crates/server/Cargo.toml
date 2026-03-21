@@ -32,3 +32,8 @@ tracing.workspace = true
 chrono.workspace = true
 mime_guess = "2"
 dirs.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

@@ -2,215 +2,294 @@
 
 ## Base URL
 
-`http://localhost:3141` (configurable via `--port` flag or config.toml)
+`http://localhost:3141` (configurable via `--port` flag)
 
-Server binds to `127.0.0.1` by default. Use `--host 0.0.0.0` to expose externally (with warning).
+Server binds to `127.0.0.1` by default. Use `--host 0.0.0.0` to expose externally.
+
+Start the server: `fs serve` or `fs serve --port 8080`
 
 ## Response Format
 
-All responses are JSON. Paginated endpoints use an envelope:
-
+All responses are JSON. Error responses:
 ```json
 {
-  "data": [...],
-  "meta": { "total": 100, "offset": 0, "limit": 50 }
+  "error": "description of what went wrong"
 }
 ```
 
-Error responses:
-```json
-{
-  "error": { "code": "NOT_FOUND", "message": "File not found" }
-}
-```
-
-HTTP status codes: 200 OK, 201 Created, 400 Bad Request, 404 Not Found, 409 Conflict, 500 Internal Error.
+HTTP status codes: 200 OK, 400 Bad Request, 500 Internal Error.
 
 ---
 
-## Endpoints
+## Endpoints (12 total)
 
-### Scan Operations
+### Health
 
-#### `POST /api/scan` — Start a new scan
-
-Request:
-```json
-{
-  "root": "~",
-  "excludes": [".git", "node_modules"]
-}
-```
-
-Response (201):
-```json
-{ "data": { "scan_id": 1 } }
-```
-
-Error (409): scan already running.
-
-#### `GET /api/scan/:id` — Get scan status
+#### `GET /api/health` -- Health check
 
 Response:
 ```json
-{
-  "data": {
-    "id": 1,
-    "root_path": "/Users/bm",
-    "status": "running",
-    "started_at": 1710864000,
-    "total_files": 50000,
-    "total_size": 1234567890
+{ "status": "ok", "version": "0.1.0" }
+```
+
+---
+
+### System Information
+
+#### `GET /api/disks` -- Disk/mount overview
+
+Returns mounted filesystem information (replaces `duf`).
+
+Response:
+```json
+[
+  {
+    "name": "disk0s1",
+    "mount_point": "/",
+    "fs_type": "apfs",
+    "total_bytes": 994662584320,
+    "used_bytes": 906488029184,
+    "available_bytes": 88174555136
   }
-}
+]
 ```
 
-#### `DELETE /api/scan/:id` — Cancel a running scan
+#### `GET /api/system` -- System resource snapshot
 
-Response (200): `{ "data": { "cancelled": true } }`
-
----
-
-### File Browsing
-
-#### `GET /api/files` — List files in directory
-
-Query params:
-| Param | Type | Description |
-|---|---|---|
-| `path` | string | Directory path (default: scan root) |
-| `depth` | int | Max depth (default: 1) |
-| `sort` | string | `name`, `size`, `modified` (default: `name`) |
-| `order` | string | `asc`, `desc` (default: `asc`) |
-| `offset` | int | Pagination offset |
-| `limit` | int | Page size (default: 50, max: 500) |
-
-#### `GET /api/files/:id` — Single file details
-
-Response includes full metadata, category, hashes if available.
-
----
-
-### Search
-
-#### `GET /api/search` — Search files
-
-Query params:
-| Param | Type | Description |
-|---|---|---|
-| `q` | string | Search query (text or glob pattern) |
-| `category` | string | Filter by category |
-| `extension` | string | Filter by extension |
-| `min_size` | int | Minimum file size (bytes) |
-| `max_size` | int | Maximum file size (bytes) |
-| `modified_after` | int | Unix timestamp |
-| `modified_before` | int | Unix timestamp |
-| `sort` | string | `relevance`, `size`, `modified`, `name` |
-| `order` | string | `asc`, `desc` |
-| `offset` | int | Pagination offset |
-| `limit` | int | Page size (default: 50) |
-
----
-
-### Duplicates
-
-#### `GET /api/duplicates` — List duplicate groups
-
-Query params: `min_size`, `sort` (`wasted_bytes` | `file_count`), `offset`, `limit`
+Returns CPU, memory, and disk usage (replaces `btop`).
 
 Response:
 ```json
 {
-  "data": [
+  "cpu_usage": 23.5,
+  "memory_total": 17179869184,
+  "memory_used": 12884901888,
+  "load_avg": [2.1, 1.8, 1.5]
+}
+```
+
+#### `GET /api/ps` -- Process list
+
+Returns running processes (replaces `procs`).
+
+Response:
+```json
+[
+  {
+    "pid": 1234,
+    "name": "fs",
+    "cpu_usage": 5.2,
+    "memory_bytes": 15728640
+  }
+]
+```
+
+---
+
+### Code Analysis
+
+#### `GET /api/stats` -- Code statistics
+
+Returns language statistics for a directory (replaces `tokei`).
+
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `path` | string | `.` | Directory to analyze |
+
+Response:
+```json
+{
+  "languages": [
     {
-      "id": 1,
-      "blake3_hash": "abc123...",
-      "file_size": 4194304,
-      "file_count": 3,
-      "wasted_bytes": 8388608
+      "name": "Rust",
+      "files": 80,
+      "lines": 6000,
+      "code": 4500,
+      "comments": 800,
+      "blanks": 700
     }
   ],
-  "meta": { "total": 42, "total_wasted": 2147483648 }
+  "total_files": 131,
+  "total_lines": 8500
 }
 ```
 
-#### `GET /api/duplicates/:group_id` — Files in a duplicate group
-
-#### `POST /api/duplicates/scan` — Trigger duplicate detection
-
-Response (201): `{ "data": { "status": "started" } }`
-
 ---
 
-### Analytics
+### File Operations
 
-#### `GET /api/stats` — Disk usage summary
+#### `GET /api/find` -- Find files by pattern
+
+Searches for files matching a pattern (replaces `fd`).
+
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `pattern` | string | required | Glob or regex pattern |
+| `path` | string | `.` | Root directory to search |
+| `type` | string | | Filter: `f` (file), `d` (directory) |
+| `max_depth` | int | | Maximum directory depth |
 
 Response:
 ```json
 {
-  "data": {
-    "total_files": 234567,
-    "total_size": 140737488355,
-    "categories": [
-      { "name": "video", "size": 53687091200, "count": 1234 },
-      { "name": "document", "size": 32212254720, "count": 45678 }
-    ],
-    "largest_files": [...],
-    "largest_dirs": [...],
-    "last_scan": { "id": 1, "completed_at": 1710864300 }
-  }
+  "matches": [
+    "/Users/bm/free-storage-app/crates/finder/src/lib.rs",
+    "/Users/bm/free-storage-app/crates/grep/src/lib.rs"
+  ]
 }
 ```
 
-#### `GET /api/stats/treemap` — Treemap data
+#### `GET /api/grep` -- Search file contents
 
-Query params: `path` (root), `depth` (max depth, default: 3)
+Searches inside files for a pattern (replaces `rg`).
 
-Response: nested `{ name, size, children: [...] }` structure.
-
-#### `GET /api/stats/timeline` — Storage over time
-
-Response: array of `{ date, total_size, total_files }` points.
-
-#### `GET /api/recommendations` — Cleanup recommendations
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `pattern` | string | required | Regex pattern to search for |
+| `path` | string | `.` | Root directory to search |
 
 Response:
 ```json
 {
-  "data": {
-    "duplicates": { "groups": 42, "wasted_bytes": 2147483648 },
-    "large_files": [{ "path": "...", "size": 4294967296 }],
-    "old_files": [{ "path": "...", "size": 1073741824, "modified_at": 1609459200 }],
-    "cache_dirs": [{ "path": "~/Library/Caches", "size": 5368709120 }],
-    "total_recoverable": 12884901888
-  }
+  "matches": [
+    {
+      "path": "/Users/bm/free-storage-app/src/main.rs",
+      "line_number": 42,
+      "line": "    println!(\"Hello, world!\");"
+    }
+  ]
+}
+```
+
+#### `GET /api/ls` -- Directory listing
+
+Lists files in a directory with metadata (replaces `eza`).
+
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `path` | string | `.` | Directory to list |
+
+Response:
+```json
+{
+  "entries": [
+    {
+      "name": "src",
+      "is_dir": true,
+      "size": 4096,
+      "modified": "2026-03-21T10:00:00Z"
+    }
+  ]
+}
+```
+
+#### `GET /api/cat` -- File preview
+
+Returns syntax-highlighted file content (replaces `bat`).
+
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `path` | string | required | File path to preview |
+
+Response:
+```json
+{
+  "content": "fn main() {\n    println!(\"Hello\");\n}",
+  "language": "Rust",
+  "lines": 3
 }
 ```
 
 ---
 
-### System
+### Disk Usage
 
-#### `GET /api/health` — Health check
+#### `GET /api/usage` -- Disk usage tree
 
-Response: `{ "status": "ok", "version": "0.1.0" }`
+Returns directory sizes (replaces `dust`).
 
-#### `GET /api/config` — Current configuration
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `path` | string | `.` | Root directory to analyze |
+| `depth` | int | 3 | Maximum depth |
+
+Response:
+```json
+{
+  "entries": [
+    {
+      "path": "/Users/bm/free-storage-app/target",
+      "size": 2147483648,
+      "children": []
+    }
+  ]
+}
+```
 
 ---
 
-## Server-Sent Events
+### Cleanup
 
-### `GET /api/events` — SSE stream
+#### `GET /api/cleanup/recommend` -- Cleanup recommendations
 
-Event types:
+Returns suggestions for freeing disk space.
 
-| Event | Data | When |
-|---|---|---|
-| `scan:progress` | `{ "scan_id": 1, "files_scanned": N, "bytes_scanned": N, "current_dir": "..." }` | During scan |
-| `scan:complete` | `{ "scan_id": 1, "total_files": N, "total_size": N }` | Scan finished |
-| `scan:error` | `{ "scan_id": 1, "error": "..." }` | Scan failed |
-| `dedup:progress` | `{ "phase": "xxh3\|blake3", "processed": N, "total": N }` | During dedup |
-| `dedup:complete` | `{ "groups": N, "wasted_bytes": N }` | Dedup finished |
-| `fs:change` | `{ "event": "create\|modify\|delete", "path": "..." }` | File system change |
+Response:
+```json
+{
+  "recommendations": [
+    {
+      "category": "cache",
+      "path": "~/Library/Caches",
+      "size": 5368709120,
+      "description": "Application caches"
+    }
+  ],
+  "total_recoverable": 12884901888
+}
+```
+
+#### `GET /api/cleanup/dupes` -- Find duplicate files
+
+Returns duplicate file groups.
+
+Query params:
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `path` | string | `.` | Root directory to scan |
+
+Response:
+```json
+{
+  "groups": [
+    {
+      "hash": "abc123...",
+      "size": 4194304,
+      "files": [
+        "/path/to/file1.jpg",
+        "/path/to/file2.jpg"
+      ]
+    }
+  ],
+  "total_wasted": 8388608
+}
+```
+
+---
+
+## Planned (Not Yet Implemented)
+
+### Server-Sent Events
+Real-time event streaming for scan progress, filesystem changes, and dedup progress is planned for a future release. See the `fs daemon` stub.
+
+### Additional Endpoints
+- `POST /api/scan` -- Trigger a full index scan
+- `GET /api/search` -- Query the SQLite FTS5 index
+- `GET /api/stats/treemap` -- Nested treemap data
+- `GET /api/config` -- Current configuration

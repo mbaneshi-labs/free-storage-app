@@ -103,6 +103,7 @@ pub struct GrepMatch {
 ///     println!("{}:{}:{}", m.path.display(), m.line_number, m.line_content);
 /// }
 /// ```
+#[must_use = "search results should not be discarded"]
 pub fn search(query: GrepQuery) -> Result<Vec<GrepMatch>> {
     searcher::run_search(&query)
 }

@@ -64,21 +64,9 @@ pub fn build_tree(procs: &[ProcessInfo]) -> Vec<tree::TreeNode> {
 }
 
 /// Format bytes into a human-readable string.
-pub fn format_memory(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = 1024 * KB;
-    const GB: u64 = 1024 * MB;
-
-    if bytes >= GB {
-        format!("{:.1}G", bytes as f64 / GB as f64)
-    } else if bytes >= MB {
-        format!("{:.1}M", bytes as f64 / MB as f64)
-    } else if bytes >= KB {
-        format!("{:.0}K", bytes as f64 / KB as f64)
-    } else {
-        format!("{bytes}B")
-    }
-}
+///
+/// Re-exported from `fs_core::format::human_bytes` for backward compatibility.
+pub use fs_core::format::human_bytes as format_memory;
 
 #[cfg(test)]
 mod tests {
@@ -132,9 +120,9 @@ mod tests {
 
     #[test]
     fn format_memory_works() {
-        assert_eq!(format_memory(500), "500B");
-        assert_eq!(format_memory(1024), "1K");
-        assert_eq!(format_memory(1024 * 1024), "1.0M");
-        assert_eq!(format_memory(2 * 1024 * 1024 * 1024), "2.0G");
+        assert_eq!(format_memory(500), "500 B");
+        assert_eq!(format_memory(1024), "1.0 KiB");
+        assert_eq!(format_memory(1024 * 1024), "1.0 MiB");
+        assert_eq!(format_memory(2 * 1024 * 1024 * 1024), "2.0 GiB");
     }
 }

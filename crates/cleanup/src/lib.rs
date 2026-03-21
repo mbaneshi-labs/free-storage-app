@@ -119,18 +119,6 @@ pub fn recommend(path: &Path) -> Result<Vec<Recommendation>> {
 }
 
 /// Format bytes as a human-readable string.
-pub fn format_size(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = 1024 * KB;
-    const GB: u64 = 1024 * MB;
-
-    if bytes >= GB {
-        format!("{:.1} GB", bytes as f64 / GB as f64)
-    } else if bytes >= MB {
-        format!("{:.1} MB", bytes as f64 / MB as f64)
-    } else if bytes >= KB {
-        format!("{:.1} KB", bytes as f64 / KB as f64)
-    } else {
-        format!("{bytes} B")
-    }
-}
+///
+/// Re-exported from `fs_core::format::human_bytes` for backward compatibility.
+pub use fs_core::format::human_bytes as format_size;

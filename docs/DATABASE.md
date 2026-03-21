@@ -4,8 +4,8 @@
 
 | Platform | Path |
 |---|---|
-| macOS | `~/Library/Application Support/freestorage/index.db` |
-| Linux | `~/.local/share/freestorage/index.db` |
+| macOS | `~/Library/Application Support/fs/index.db` |
+| Linux | `~/.local/share/fs/index.db` |
 
 Created automatically on first scan.
 

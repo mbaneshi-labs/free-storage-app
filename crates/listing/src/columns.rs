@@ -35,18 +35,7 @@ pub fn format_size(bytes: u64) -> String {
     if bytes == 0 {
         return "   -".to_string();
     }
-    const UNITS: &[&str] = &["B", "K", "M", "G", "T", "P"];
-    let mut size = bytes as f64;
-    let mut unit_idx = 0;
-    while size >= 1024.0 && unit_idx < UNITS.len() - 1 {
-        size /= 1024.0;
-        unit_idx += 1;
-    }
-    if unit_idx == 0 {
-        format!("{size:>4.0}{}", UNITS[unit_idx])
-    } else {
-        format!("{size:>4.1}{}", UNITS[unit_idx])
-    }
+    fs_core::format::human_bytes(bytes)
 }
 
 /// Format a Unix timestamp into a relative or absolute date string.

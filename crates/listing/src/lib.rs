@@ -12,7 +12,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 use lscolors::LsColors;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Errors that can occur during listing.
 #[derive(Debug, thiserror::Error)]
@@ -25,6 +25,19 @@ pub enum ListError {
 /// Result type for listing operations.
 pub type Result<T> = std::result::Result<T, ListError>;
 
+/// Sort field for directory listings.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SortField {
+    /// Sort by name (directories first, then case-insensitive alphabetical).
+    #[default]
+    Name,
+    /// Sort by file size (largest first).
+    Size,
+    /// Sort by last-modified time (newest first).
+    Modified,
+}
+
 /// Options controlling how the listing is generated.
 #[derive(Debug, Clone)]
 pub struct ListOptions {
@@ -36,8 +49,8 @@ pub struct ListOptions {
     pub tree: bool,
     /// Maximum depth for tree view.
     pub level: usize,
-    /// Sort field: "name", "size", or "modified".
-    pub sort: String,
+    /// Sort field.
+    pub sort: SortField,
     /// Show git status column.
     pub git: bool,
 }
@@ -49,7 +62,7 @@ impl Default for ListOptions {
             all: false,
             tree: false,
             level: 3,
-            sort: "name".to_string(),
+            sort: SortField::default(),
             git: false,
         }
     }
@@ -101,7 +114,7 @@ pub fn list(path: &Path, opts: &ListOptions) -> Result<Vec<ListEntry>> {
     };
 
     if !opts.tree {
-        sort_entries(&mut entries, &opts.sort);
+        sort_entries(&mut entries, opts.sort);
     }
 
     Ok(entries)
@@ -281,11 +294,11 @@ fn build_entry(
     })
 }
 
-fn sort_entries(entries: &mut [ListEntry], sort: &str) {
+fn sort_entries(entries: &mut [ListEntry], sort: SortField) {
     match sort {
-        "size" => entries.sort_by(|a, b| b.size.cmp(&a.size)),
-        "modified" => entries.sort_by(|a, b| b.modified.cmp(&a.modified)),
-        _ => entries.sort_by(|a, b| {
+        SortField::Size => entries.sort_by(|a, b| b.size.cmp(&a.size)),
+        SortField::Modified => entries.sort_by(|a, b| b.modified.cmp(&a.modified)),
+        SortField::Name => entries.sort_by(|a, b| {
             // Directories first, then by name
             b.is_dir.cmp(&a.is_dir).then_with(|| {
                 a.name
@@ -384,7 +397,7 @@ mod tests {
     #[test]
     fn format_size_works() {
         assert_eq!(columns::format_size(0), "   -");
-        assert!(columns::format_size(1024).contains("1.0K") || columns::format_size(1024).contains("K"));
-        assert!(columns::format_size(1_048_576).contains("M"));
+        assert_eq!(columns::format_size(1024), "1.0 KiB");
+        assert_eq!(columns::format_size(1_048_576), "1.0 MiB");
     }
 }

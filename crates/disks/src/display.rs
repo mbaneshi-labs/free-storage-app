@@ -3,7 +3,7 @@
 //! Provides a formatted table with aligned columns and colored usage bars.
 
 use crate::MountInfo;
-use bytesize::ByteSize;
+use fs_core::format::human_bytes as format_bytes;
 
 /// Width of the usage bar in characters.
 const BAR_WIDTH: usize = 20;
@@ -112,13 +112,6 @@ fn usage_bar(percent: f64) -> String {
     )
 }
 
-/// Format bytes into a human-readable string.
-fn format_bytes(bytes: u64) -> String {
-    if bytes == 0 {
-        return "0 B".to_string();
-    }
-    ByteSize(bytes).to_string()
-}
 
 #[cfg(test)]
 mod tests {

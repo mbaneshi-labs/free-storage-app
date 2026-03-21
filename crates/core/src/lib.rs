@@ -7,6 +7,7 @@ pub mod analyzer;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod format;
 pub mod indexer;
 pub mod models;
 pub mod output;
