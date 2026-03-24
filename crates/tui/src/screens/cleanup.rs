@@ -96,9 +96,48 @@ impl Screen for CleanupScreen {
                 }
                 Some(Action::None)
             }
-            // Execute deletions — not implemented yet.
+            // Execute deletions on marked items.
             KeyCode::Char('x') => {
-                // Placeholder — will show confirmation dialog in a future sprint.
+                if !self.marked.is_empty() {
+                    let paths: Vec<std::path::PathBuf> = self
+                        .marked
+                        .iter()
+                        .filter_map(|&i| self.recommendations.get(i))
+                        .map(|r| r.path.clone())
+                        .collect();
+
+                    match fs_cleanup::actions::trash_paths(&paths) {
+                        Ok(record) => {
+                            // Remove marked items from the list (in reverse order).
+                            let mut indices: Vec<usize> =
+                                self.marked.iter().copied().collect();
+                            indices.sort_unstable_by(|a, b| b.cmp(a));
+                            for idx in indices {
+                                if idx < self.recommendations.len() {
+                                    self.recommendations.remove(idx);
+                                }
+                            }
+                            self.marked.clear();
+                            self.total_recoverable = self
+                                .recommendations
+                                .iter()
+                                .map(|r| r.size)
+                                .sum();
+                            if self.selected >= self.recommendations.len()
+                                && !self.recommendations.is_empty()
+                            {
+                                self.selected =
+                                    self.recommendations.len() - 1;
+                            }
+                            self.error = None;
+                            let _ = record; // logged via tracing
+                        }
+                        Err(e) => {
+                            self.error =
+                                Some(format!("Trash failed: {e}"));
+                        }
+                    }
+                }
                 Some(Action::None)
             }
             _ => None,
@@ -154,7 +193,7 @@ impl Screen for CleanupScreen {
                     Span::raw(fs_cleanup::format_size(marked_size)),
                 ]),
                 Line::from(Span::styled(
-                    "j/k: navigate  d: mark/unmark  x: execute (not implemented)",
+                    "j/k: navigate  d: mark/unmark  x: trash marked items",
                     Style::default().fg(Color::Gray),
                 )),
             ]

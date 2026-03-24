@@ -6,6 +6,8 @@ pub mod actions;
 pub mod dedup;
 pub mod recommendations;
 
+pub use actions::{ActionKind, ActionRecord, KeepStrategy};
+
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use thiserror::Error;

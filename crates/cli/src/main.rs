@@ -211,6 +211,56 @@ enum Commands {
         path: String,
     },
 
+    /// Move or rename files and directories
+    ///
+    /// Examples:
+    ///   fs mv old.txt new.txt             # rename
+    ///   fs mv file.txt ~/Documents/       # move into directory
+    #[cfg(feature = "cleanup")]
+    Mv {
+        /// Source path
+        src: String,
+        /// Destination path
+        dst: String,
+    },
+
+    /// Copy files and directories
+    ///
+    /// Examples:
+    ///   fs cp file.txt backup.txt         # copy file
+    ///   fs cp -r src/ src_backup/         # copy directory
+    #[cfg(feature = "cleanup")]
+    Cp {
+        /// Source path
+        src: String,
+        /// Destination path
+        dst: String,
+    },
+
+    /// Remove files and directories (moves to trash by default)
+    ///
+    /// Examples:
+    ///   fs rm old.log                     # move to trash
+    ///   fs rm --permanent tmp/ junk.txt   # permanently delete
+    #[cfg(feature = "cleanup")]
+    Rm {
+        /// Files/directories to remove
+        paths: Vec<String>,
+        /// Permanently delete instead of moving to trash
+        #[arg(long)]
+        permanent: bool,
+    },
+
+    /// Create directories (including parents)
+    ///
+    /// Examples:
+    ///   fs mkdir new_project/src/lib      # creates full path
+    #[cfg(feature = "cleanup")]
+    Mkdir {
+        /// Directory path to create
+        path: String,
+    },
+
     /// Show disk and mount info (duf replacement)
     #[cfg(feature = "disks")]
     Disks,
@@ -415,6 +465,22 @@ fn main() -> Result<()> {
         #[cfg(feature = "cleanup")]
         Commands::Dupes { path } => {
             commands::dupes::run(path)?;
+        }
+        #[cfg(feature = "cleanup")]
+        Commands::Mv { src, dst } => {
+            commands::mv::run(src, dst)?;
+        }
+        #[cfg(feature = "cleanup")]
+        Commands::Cp { src, dst } => {
+            commands::cp::run(src, dst)?;
+        }
+        #[cfg(feature = "cleanup")]
+        Commands::Rm { paths, permanent } => {
+            commands::rm::run(paths, permanent)?;
+        }
+        #[cfg(feature = "cleanup")]
+        Commands::Mkdir { path } => {
+            commands::mkdir::run(path)?;
         }
         #[cfg(feature = "disks")]
         Commands::Disks => {

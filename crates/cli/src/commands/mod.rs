@@ -5,6 +5,8 @@ pub mod util;
 pub mod cat;
 #[cfg(feature = "cleanup")]
 pub mod clean;
+#[cfg(feature = "cleanup")]
+pub mod cp;
 #[cfg(feature = "disks")]
 pub mod disks;
 #[cfg(feature = "cleanup")]
@@ -16,8 +18,14 @@ pub mod grep;
 pub mod index;
 #[cfg(feature = "listing")]
 pub mod ls;
+#[cfg(feature = "cleanup")]
+pub mod mkdir;
+#[cfg(feature = "cleanup")]
+pub mod mv;
 #[cfg(feature = "procs")]
 pub mod ps;
+#[cfg(feature = "cleanup")]
+pub mod rm;
 pub mod search;
 #[cfg(feature = "codestats")]
 pub mod stats;

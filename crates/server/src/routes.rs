@@ -379,6 +379,182 @@ pub async fn cat(Query(params): Query<CatParams>) -> impl IntoResponse {
 }
 
 // ---------------------------------------------------------------------------
+// POST /api/files/move
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct MoveParams {
+    pub from: String,
+    pub to: String,
+}
+
+/// Move or rename a file/directory.
+pub async fn files_move(Json(params): Json<MoveParams>) -> impl IntoResponse {
+    let src = expand_tilde(&params.from);
+    let src = match validate_path(&src) {
+        Ok(p) => p,
+        Err(e) => return Err(e),
+    };
+    let dst = expand_tilde(&params.to);
+    // Validate dst parent exists and is allowed.
+    let dst_parent = dst.parent().unwrap_or(&dst).to_path_buf();
+    if dst_parent.exists() {
+        if let Err(e) = validate_path(&dst_parent) {
+            return Err(e);
+        }
+    }
+    blocking(move || {
+        fs_cleanup::actions::move_path(&src, &dst).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/files/copy
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct CopyParams {
+    pub from: String,
+    pub to: String,
+}
+
+/// Copy a file/directory.
+pub async fn files_copy(Json(params): Json<CopyParams>) -> impl IntoResponse {
+    let src = expand_tilde(&params.from);
+    let src = match validate_path(&src) {
+        Ok(p) => p,
+        Err(e) => return Err(e),
+    };
+    let dst = expand_tilde(&params.to);
+    let dst_parent = dst.parent().unwrap_or(&dst).to_path_buf();
+    if dst_parent.exists() {
+        if let Err(e) = validate_path(&dst_parent) {
+            return Err(e);
+        }
+    }
+    blocking(move || {
+        fs_cleanup::actions::copy_path(&src, &dst).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// DELETE /api/files
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct DeleteParams {
+    pub paths: Vec<String>,
+    #[serde(default)]
+    pub permanent: bool,
+}
+
+/// Delete files/directories (trash by default, permanent if requested).
+pub async fn files_delete(Json(params): Json<DeleteParams>) -> impl IntoResponse {
+    let mut validated = Vec::new();
+    for p in &params.paths {
+        let path = expand_tilde(p);
+        match validate_path(&path) {
+            Ok(p) => validated.push(p),
+            Err(e) => return Err(e),
+        }
+    }
+    let permanent = params.permanent;
+    blocking(move || {
+        if permanent {
+            fs_cleanup::actions::delete_permanent(&validated).map_err(|e| e.to_string())
+        } else {
+            fs_cleanup::actions::trash_paths(&validated).map_err(|e| e.to_string())
+        }
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/files/mkdir
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct MkdirParams {
+    pub path: String,
+}
+
+/// Create a directory (including parents).
+pub async fn files_mkdir(Json(params): Json<MkdirParams>) -> impl IntoResponse {
+    let path = expand_tilde(&params.path);
+    let parent = path.parent().unwrap_or(&path).to_path_buf();
+    if parent.exists() {
+        if let Err(e) = validate_path(&parent) {
+            return Err(e);
+        }
+    }
+    blocking(move || {
+        fs_cleanup::actions::mkdir(&path).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/files/rename
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct RenameParams {
+    pub path: String,
+    pub new_name: String,
+}
+
+/// Rename a file/directory (same directory, new name).
+pub async fn files_rename(Json(params): Json<RenameParams>) -> impl IntoResponse {
+    let src = expand_tilde(&params.path);
+    let src = match validate_path(&src) {
+        Ok(p) => p,
+        Err(e) => return Err(e),
+    };
+    let dst = src
+        .parent()
+        .map(|p| p.join(&params.new_name))
+        .unwrap_or_else(|| PathBuf::from(&params.new_name));
+    blocking(move || {
+        fs_cleanup::actions::move_path(&src, &dst).map_err(|e| e.to_string())
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/cleanup/exec
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Deserialize)]
+pub struct CleanupExecParams {
+    pub paths: Vec<String>,
+    #[serde(default)]
+    pub permanent: bool,
+}
+
+/// Execute cleanup on recommended paths.
+pub async fn cleanup_exec(Json(params): Json<CleanupExecParams>) -> impl IntoResponse {
+    let mut validated = Vec::new();
+    for p in &params.paths {
+        let path = expand_tilde(p);
+        match validate_path(&path) {
+            Ok(p) => validated.push(p),
+            Err(e) => return Err(e),
+        }
+    }
+    let permanent = params.permanent;
+    blocking(move || {
+        if permanent {
+            fs_cleanup::actions::delete_permanent(&validated).map_err(|e| e.to_string())
+        } else {
+            fs_cleanup::actions::trash_paths(&validated).map_err(|e| e.to_string())
+        }
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 

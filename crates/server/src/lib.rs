@@ -25,6 +25,7 @@ struct FrontendAssets;
 /// This is useful for integration tests that only need the API routes.
 pub fn api_router() -> axum::Router {
     axum::Router::new()
+        // Read-only endpoints.
         .route("/api/health", axum::routing::get(routes::health))
         .route("/api/disks", axum::routing::get(routes::disks))
         .route("/api/system", axum::routing::get(routes::system))
@@ -37,6 +38,13 @@ pub fn api_router() -> axum::Router {
         .route("/api/cleanup/dupes", axum::routing::get(routes::cleanup_dupes))
         .route("/api/ls", axum::routing::get(routes::ls))
         .route("/api/cat", axum::routing::get(routes::cat))
+        // File operation endpoints.
+        .route("/api/files/move", axum::routing::post(routes::files_move))
+        .route("/api/files/copy", axum::routing::post(routes::files_copy))
+        .route("/api/files", axum::routing::delete(routes::files_delete))
+        .route("/api/files/mkdir", axum::routing::post(routes::files_mkdir))
+        .route("/api/files/rename", axum::routing::post(routes::files_rename))
+        .route("/api/cleanup/exec", axum::routing::post(routes::cleanup_exec))
         .layer(CorsLayer::permissive())
 }
 
